@@ -49,6 +49,7 @@
         </LinearLayout>
     </ScrollView>
 
+    <include layout="@layout/voice_controls"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp" android:layout_marginVertical="8dp"
         android:paddingStart="18dp" android:paddingEnd="4dp" android:paddingVertical="4dp"
