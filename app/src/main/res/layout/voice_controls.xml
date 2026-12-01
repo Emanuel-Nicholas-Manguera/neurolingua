@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <Button android:id="@+id/voice_action" style="@style/Control" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/voice_speak"/>
+        <Button android:id="@+id/voice_play" style="@style/Control" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/voice_read"/>
+        <Spinner android:id="@+id/voice_language" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="48dp" android:contentDescription="@string/voice_language"/>
+    </LinearLayout>
+    <CheckBox android:id="@+id/voice_hands_free" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:minHeight="48dp" android:saveEnabled="false"
+        android:text="@string/voice_hands_free"/>
+    <TextView android:id="@+id/voice_status" style="@style/Label.Muted" android:layout_width="match_parent"
+        android:accessibilityLiveRegion="polite" android:visibility="gone"/>
+</LinearLayout>
