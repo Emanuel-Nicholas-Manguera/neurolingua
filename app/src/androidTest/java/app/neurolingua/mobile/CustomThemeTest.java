@@ -149,7 +149,7 @@ public class CustomThemeTest {
                     assertEquals(Math.round(20 * density), endMargin);
                     assertEquals(Math.round(16 * density), home.getHeight() - assistant.getBottom());
                     assertTrue(scroll.getBottom() <= assistant.getTop());
-                    assertEquals("Ask Maria", assistant.getContentDescription().toString());
+                    assertEquals("Ask Neo", assistant.getContentDescription().toString());
                     assertEquals(assistant.getContentDescription(), assistant.getTooltipText());
                     CustomPalette palette = new CustomPalette(coral, mode == AppearanceMode.DARK);
                     assertEquals(palette.get(R.attr.paletteOnAccent), assistant.getImageTintList().getDefaultColor());

@@ -13,9 +13,23 @@ import android.widget.TextView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 public class MariaChatTest {
+    private MariaLanguage previous;
+
+    @Before public void useEnglishForEnglishReplyAssertions() {
+        android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        previous = MariaLanguage.selected(context);
+        MariaLanguage.EN.select(context);
+    }
+
+    @After public void restoreSpeechLanguage() {
+        previous.select(InstrumentationRegistry.getInstrumentation().getTargetContext());
+    }
+
     @Test public void suggestionsAndTypedMessagesAppendToTheSameThread() {
         try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
             screen.onActivity(activity -> {
