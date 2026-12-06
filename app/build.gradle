@@ -2,17 +2,70 @@ plugins {
     id 'com.android.application'
 }
 
+def voiceCache = file(providers.gradleProperty('mariaVoiceCache').orElse('D:/Neurolingua/voice').get())
+def part1 = providers.gradleProperty('mariaPart1').isPresent()
+def qa = providers.gradleProperty('mariaQa').isPresent()
+def part1Model = file(providers.gradleProperty('mariaPart1Model').orElse('D:/Neurolingua/models/part1-tdnn-1024-e089').get())
+def voiceModel = providers.gradleProperty('mariaWhisperModel').orElse('small-q5_1').get()
+if (!(voiceModel in ['base','small-q5_1','large-v3-turbo-q5_0'])) throw new GradleException("Unsupported mariaWhisperModel")
+def modelAssets = new File(voiceCache, voiceModel == 'base' ? 'assets' : "assets-" + voiceModel)
+def modelFile = "ggml-" + voiceModel + ".bin"
+if (!part1 && !new File(modelAssets, modelFile).isFile()) throw new GradleException("Run scripts/prepare-voice.ps1 -Model " + voiceModel)
+def part1Assets = ['acoustic.onnx', 'words.fst', 'vocab.txt', 'manifest.json']
+if (part1 && !part1Assets.every { new File(part1Model, it).isFile() }) {
+    throw new GradleException("Export the Part 1 epoch-89 bundle or set -PmariaPart1Model to its directory.")
+}
+def stagePart1 = part1 ? tasks.register('stagePart1Speech', Sync) {
+    from(part1Model) { include(part1Assets) }
+    into(layout.buildDirectory.dir('generated/part1SpeechAssets'))
+    doFirst {
+        def metadata = new groovy.json.JsonSlurper().parse(new File(part1Model, 'manifest.json'))
+        if (metadata.model_id != 'neurolingua-tdnn-hmm-part1-1024-e089' || metadata.epoch != 89) {
+            throw new GradleException("Expected the Part 1 epoch-89 recognizer")
+        }
+        ['acoustic.onnx', 'words.fst', 'vocab.txt'].each { name ->
+            def hash = java.security.MessageDigest.getInstance('SHA-256')
+            new File(part1Model, name).withInputStream { input ->
+                input.transferTo(new java.security.DigestOutputStream(OutputStream.nullOutputStream(), hash))
+            }
+            if (hash.digest().encodeHex().toString() != metadata.sha256[name]) {
+                throw new GradleException("Part 1 checksum mismatch for " + name)
+            }
+        }
+    }
+} : null
+def selectedAbis = providers.gradleProperty('mariaAbis').orElse('arm64-v8a,armeabi-v7a,x86_64,x86').get().split(',')
+
 android {
     namespace 'app.neurolingua.mobile'
     compileSdk 36
+    ndkVersion '28.2.13676358'
+    sourceSets.main.assets.srcDir(part1 ? layout.buildDirectory.dir('generated/part1SpeechAssets') : modelAssets)
+    sourceSets.main.java.srcDir(part1 ? 'src/part1/java' : 'src/whisper/java')
+    if (part1) {
+        sourceSets.main.assets.srcDir('src/part1/assets')
+        sourceSets.androidTest.java.srcDir('src/part1AndroidTest/java')
+        sourceSets.androidTest.assets.srcDir('src/part1AndroidTest/assets')
+    }
+    androidResources { noCompress 'bin', 'onnx', 'fst' }
+    externalNativeBuild { cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.22.1' } }
 
     defaultConfig {
-        applicationId 'app.neurolingua.mobile'
+        applicationId = (part1 ? 'app.neurolingua.mobile.part1' : 'app.neurolingua.mobile') + (qa ? '.qa' : '')
+        manifestPlaceholders = [mobileAppLabel: part1 ? (qa ? 'Neurolingua Part 1 QA' : 'Neurolingua Part 1') : '@string/app_name']
         minSdk 26
         targetSdk 36
         versionCode 1
         versionName '0.1.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        ndk { abiFilters.addAll(selectedAbis) }
+        externalNativeBuild { cmake {
+            arguments "-DPART1_ASR=" + (part1 ? 'ON' : 'OFF'),
+                      "-DPART1_NATIVE_DIR=" + new File(voiceCache, 'part1-native').absolutePath.replace('\\', '/'),
+                      "-DWHISPER_SOURCE=" + new File(voiceCache, 'whisper.cpp').absolutePath.replace('\\', '/'),
+                      "-DMARIA_MODEL_FILE=" + modelFile
+            targets 'maria_speech'
+        } }
     }
 
     compileOptions {
@@ -22,6 +75,8 @@ android {
 }
 
 dependencies {
+    if (part1) implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }
+if (part1) tasks.named('preBuild').configure { dependsOn(stagePart1) }

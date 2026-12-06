@@ -1,0 +1,34 @@
+
+<other>
+morning
+afternoon
+evening
+midnight
+night
+umaga
+hapon
+gabi
+tanghali
+hatinggabi
+madaling araw
+good morning
+good evening
+good afternoon
+magandang umaga
+magandang hapon
+magandang gabi
+National Capital Region
+Metro Manila
+Central Luzon
+Bicol
+Central Visayas
+Western Visayas
+Eastern Visayas
+Cagayan Valley
+Ilocos Region
+Davao Region
+Northern Mindanao
+Caraga
+NCR
+CAR
+NIR
