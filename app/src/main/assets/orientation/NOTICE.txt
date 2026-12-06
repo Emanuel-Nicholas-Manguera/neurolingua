@@ -1,0 +1,9 @@
+Philippine orientation map data
+
+administration.map contains Philippine regional and municipal or city boundaries, PSGC 3Q 2026. Source: https://github.com/faeldon/philippines-json-maps/tree/680e32e62baeccbcd8845d3b1387bc67c1baf78a/latest/geojson (medres country and province/district collections). The MIT license is in administration-LICENSE.txt.
+
+districts.map contains the six City of Manila and two Parañaque City congressional districts. The original boundaries are from NAMRIA and were digitally rectified by Statistics Division, Planning Service, Department of Public Works and Highways. Source: https://services1.arcgis.com/IwZZTMxZCmAmFYvF/arcgis/rest/services/Congressional_District/FeatureServer/0 (March 2022 geometry). These two cities were cross-checked against the 2025 Commission on Elections and PSA legislative-district enumeration. The NCR geographic statistical districts are a different geography.
+
+landmarks.map is a separate adapted OpenStreetMap database, © OpenStreetMap contributors. It is distributed under the Open Data Commons Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/ . Sources: https://www.openstreetmap.org/way/59342722 (SM City Manila) and https://www.openstreetmap.org/relation/103707 (Intramuros). Attribution: https://www.openstreetmap.org/copyright .
+
+The .map files are gzip-compressed UTF-8 TSV. Each polygon occupies one row: layer, name, parent, west, south, east, north and JSON rings. Coordinates are longitude/latitude multiplied by 100,000 and rounded. The first ring is the exterior; subsequent rings are holes. Each part of a multipolygon has its own row. No device locations are included.
