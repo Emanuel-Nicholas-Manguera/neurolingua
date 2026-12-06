@@ -28,7 +28,7 @@ final class RecordAssistant {
         int errors = scored.items().size() - scored.score();
         if (errors == 0) return prefix + "All your answers on " + when + " were marked correct.";
         if (COUNT.matcher(input).find()) {
-            return prefix + "You missed " + errors + " out of " + scored.items().size() + " questions on " + when + ".";
+            return prefix + "You missed " + errors + " out of " + scored.items().size() +  (scored.full() ? " points on " : " questions on ") + when + ".";
         }
         StringBuilder response = new StringBuilder(prefix).append("Marked incorrect on ").append(when).append(":");
         for (Assessment.Item item : scored.items()) {

@@ -1,0 +1,12 @@
+<resources>
+    <string name="voice_speak">Speak</string>
+    <string name="voice_read">Read aloud</string>
+    <string name="voice_language">Speech language</string>
+    <string name="replay_answer">Replay my answer</string>
+    <string name="stop_replay">Stop replay</string>
+    <string name="voice_hands_free">Listen after Neo finishes speaking</string>
+    <string name="replace_transcript">Replace the existing draft?</string>
+    <string name="compare_transcript">Current draft\n%1$s\n\nNew recording\n%2$s</string>
+    <string name="keep_draft">Keep draft</string>
+    <string name="use_new_words">Use new recording</string>
+</resources>

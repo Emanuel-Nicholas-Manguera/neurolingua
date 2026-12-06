@@ -28,13 +28,17 @@
                         android:tag="heroText" android:textColor="?attr/paletteHeroText" android:text="@string/assessment"/>
                     <TextView style="@style/Label" android:maxWidth="232dp" android:layout_marginTop="10dp"
                         android:tag="heroText" android:textColor="?attr/paletteHeroText" android:text="@string/intro"/>
-                    <TextView style="@style/Label.Muted" android:layout_marginTop="12dp"
+                    <TextView android:id="@+id/visit_length" style="@style/Label.Muted" android:layout_marginTop="12dp"
                         android:tag="heroText" android:textColor="?attr/paletteHeroText" android:text="@string/question_count"/>
                     <Button android:id="@+id/start_test" style="@style/Control.Hero"
                         android:layout_marginTop="18dp" android:layout_width="match_parent" android:text="@string/start"
                         android:gravity="center_vertical|start" android:drawableEnd="@drawable/ic_arrow_right"/>
                 </LinearLayout>
             </FrameLayout>
+            <Button android:id="@+id/alternate_visit" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="8dp" android:visibility="gone"/>
+            <Button android:id="@+id/visit_options" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="8dp" android:text="@string/visit_options"/>
 
             <Space android:layout_width="1dp" android:layout_height="30dp"/>
             <View android:tag="divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/paletteOutline"/>

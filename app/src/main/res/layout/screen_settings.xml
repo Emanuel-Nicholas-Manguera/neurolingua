@@ -37,5 +37,6 @@
             <RadioButton android:id="@+id/theme_amber" style="@style/ThemeOption" android:text="@string/theme_amber"/>
             <RadioButton android:id="@+id/theme_slate" style="@style/ThemeOption" android:text="@string/theme_slate"/>
         </RadioGroup>
+        <TextView style="@style/Label.Muted" android:layout_marginTop="22dp" android:text="@string/exam_voice_credit"/>
     </LinearLayout>
 </ScrollView>

@@ -24,6 +24,7 @@ final class MariaChat {
         final ArrayList<String> messages;
         String draft;
         boolean suggestionsOpen;
+        boolean busy;
 
         Conversation(Bundle saved) {
             ArrayList<String> history = saved == null ? null : saved.getStringArrayList("messages");
@@ -125,22 +126,33 @@ final class MariaChat {
     }
 
     private void updateSend() {
-        boolean hasText = !conversation.draft.trim().isEmpty();
+        boolean hasText = !conversation.draft.trim().isEmpty() && !conversation.busy;
         send.setEnabled(hasText);
         send.setAlpha(hasText ? 1f : 0.42f);
     }
 
     private void sendDraft() {
         String question = conversation.draft.trim();
-        if (question.isEmpty()) return;
+        if (question.isEmpty() || conversation.busy) return;
         ask(question);
         input.setText("");
     }
 
     private void ask(String question) {
-        conversation.ask(question, store);
+        ((MainActivity) activity).askMaria(question);
+    }
+
+    void setDraft(String words) {
+        input.setText(words);
+        input.setSelection(input.length());
+    }
+
+    void render() {
+        messages.removeAllViews();
+        for (int i = 0; i < conversation.messages.size(); i += 2)
+            addExchange(i, i + 2 == conversation.messages.size());
+        updateSend();
         showConversation();
-        addExchange(conversation.messages.size() - 2, true);
         scrollToLatest();
     }
 
