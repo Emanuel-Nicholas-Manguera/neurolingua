@@ -1,0 +1,88 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <ImageButton android:id="@+id/medications_back" style="@style/Control.Navigation"
+                android:src="@drawable/ic_arrow_left" android:contentDescription="@string/back_medications"/>
+            <TextView android:id="@+id/medication_form_title" style="@style/Label.Subhead"
+                android:layout_marginStart="12dp" android:text="@string/add_medication"/>
+        </LinearLayout>
+
+        <TextView style="@style/Label.Subhead" android:layout_marginTop="22dp"
+            android:text="@string/medication_name_label" android:labelFor="@id/medication_name"/>
+        <EditText android:id="@+id/medication_name" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="52dp" android:padding="12dp"
+            android:background="@drawable/button_outline" android:singleLine="true"
+            android:inputType="textCapSentences"
+            android:importantForAutofill="no"
+            android:textColor="?attr/paletteText" android:textColorHint="?attr/paletteMuted"/>
+
+        <TextView style="@style/Label.Subhead" android:layout_marginTop="16dp"
+            android:text="@string/medication_dose_label" android:labelFor="@id/medication_dose"/>
+        <EditText android:id="@+id/medication_dose" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="52dp" android:padding="12dp"
+            android:background="@drawable/button_outline" android:singleLine="true"
+            android:inputType="textCapSentences"
+            android:importantForAutofill="no"
+            android:textColor="?attr/paletteText" android:textColorHint="?attr/paletteMuted"/>
+
+        <TextView style="@style/Label.Subhead" android:layout_marginTop="16dp"
+            android:text="@string/medication_instructions_label" android:labelFor="@id/medication_instructions"/>
+        <EditText android:id="@+id/medication_instructions" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="80dp" android:padding="12dp"
+            android:gravity="top|start" android:background="@drawable/button_outline"
+            android:inputType="textCapSentences|textMultiLine"
+            android:importantForAutofill="no"
+            android:textColor="?attr/paletteText" android:textColorHint="?attr/paletteMuted"/>
+
+        <TextView style="@style/Label.Subhead" android:layout_marginTop="18dp"
+            android:text="@string/medication_recurrence_label" android:labelFor="@id/medication_recurrence"/>
+        <RadioGroup android:id="@+id/medication_recurrence" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <RadioButton android:id="@+id/medication_daily" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/recurrence_daily"/>
+            <RadioButton android:id="@+id/medication_weekly" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/recurrence_weekly"/>
+            <RadioButton android:id="@+id/medication_as_needed" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/recurrence_as_needed"/>
+        </RadioGroup>
+
+        <TextView android:id="@+id/weekday_label" style="@style/Label.Subhead"
+            android:layout_marginTop="10dp" android:text="@string/medication_weekday_label"
+            android:labelFor="@id/medication_weekday"/>
+        <Spinner android:id="@+id/medication_weekday" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"/>
+
+        <TextView android:id="@+id/time_label" style="@style/Label.Subhead"
+            android:layout_marginTop="10dp" android:text="@string/medication_time_label"
+            android:labelFor="@id/medication_time"/>
+        <TimePicker android:id="@+id/medication_time" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:timePickerMode="spinner"/>
+        <CheckBox android:id="@+id/medication_reminders" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/enable_medication_reminders"/>
+        <TextView android:id="@+id/reminder_notice" style="@style/Label.Muted"
+            android:layout_marginStart="8dp" android:text="@string/reminder_approximate_notice"/>
+
+        <TextView style="@style/Label.Subhead" android:layout_marginTop="18dp"
+            android:text="@string/medication_start_label" android:labelFor="@id/medication_start"/>
+        <Button android:id="@+id/medication_start" style="@style/Control"
+            android:layout_width="match_parent" android:gravity="start|center_vertical"/>
+        <CheckBox android:id="@+id/medication_no_end_date" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/medication_no_end_date"/>
+        <Button android:id="@+id/medication_end" style="@style/Control"
+            android:layout_width="match_parent" android:gravity="start|center_vertical"/>
+        <CheckBox android:id="@+id/medication_active" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/medication_active"/>
+        <Button android:id="@+id/save_medication" style="@style/Control.Primary"
+            android:layout_width="match_parent" android:layout_marginTop="22dp"
+            android:text="@string/save_medication"/>
+        <Button android:id="@+id/deactivate_medication" style="@style/Control"
+            android:layout_width="match_parent" android:layout_marginTop="8dp"
+            android:text="@string/deactivate_medication" android:visibility="gone"/>
+    </LinearLayout>
+</ScrollView>

@@ -24,7 +24,7 @@ public final class ExamSpiralView extends View {
         renderer = new SpiralRenderer(context);
     }
 
-    /** Supply Maria's normalized playback level on the UI thread, with zero for silence. */
+    /** Supply Neo's normalized playback level on the UI thread, with zero for silence. */
     public void setVoiceLevel(float level) {
         motion.sample(level, SystemClock.uptimeMillis());
     }

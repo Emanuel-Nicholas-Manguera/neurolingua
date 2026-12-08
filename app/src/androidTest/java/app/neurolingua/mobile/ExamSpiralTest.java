@@ -10,6 +10,9 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.os.SystemClock;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.view.View;
 
 import androidx.test.core.app.ActivityScenario;
 import org.junit.Test;
@@ -19,6 +22,44 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class ExamSpiralTest {
+    @Test public void navigationArrowDrawablesAreCenteredWithinCircularButtons() {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
+            screen.onActivity(activity -> {
+                assertCenteredNavigationIcon(activity, R.layout.screen_exam, R.id.home);
+                assertCenteredNavigationIcon(activity, R.layout.screen_calendar, R.id.calendar_previous);
+                assertCenteredNavigationIcon(activity, R.layout.screen_calendar, R.id.calendar_next);
+            });
+        }
+    }
+
+    @Test public void speechControlsAreVisibleButUnavailableInTheExamLayout() {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
+            AtomicReference<View> controls = new AtomicReference<>();
+            screen.onActivity(activity -> {
+                activity.findViewById(R.id.start_test).performClick();
+                controls.set(activity.findViewById(R.id.voice_controls));
+                assertFalse("Speak is only a visual placeholder",
+                        activity.findViewById(R.id.voice_speak).isEnabled());
+                assertFalse("Read aloud is only a visual placeholder",
+                        activity.findViewById(R.id.voice_read).isEnabled());
+                assertFalse("Speech language cannot be changed in this build",
+                        activity.findViewById(R.id.voice_language).isEnabled());
+                assertFalse("Hands-free listening is unavailable",
+                        activity.findViewById(R.id.voice_hands_free).isEnabled());
+            });
+            assertEquals(View.VISIBLE, controls.get().getVisibility());
+        }
+    }
+
+    private static void assertCenteredNavigationIcon(MainActivity activity, int layout, int viewId) {
+        activity.setContentView(layout);
+        ImageButton arrow = activity.findViewById(viewId);
+        int targetSize = Math.round(48 * activity.getResources().getDisplayMetrics().density);
+        assertEquals(targetSize, arrow.getLayoutParams().width);
+        assertEquals(targetSize, arrow.getLayoutParams().height);
+        assertEquals(ImageView.ScaleType.CENTER, arrow.getScaleType());
+    }
+
     @Test public void idleTurnsAtTheSameSpeedAcrossFrameRatesAndPausesOffscreen() {
         for (long interval : new long[]{8, 16, 32}) {
             SpiralMotion motion = new SpiralMotion();
@@ -54,7 +95,7 @@ public class ExamSpiralTest {
 
     @Test public void examRibbonsMoveAtIdleExpandOnPlaybackAndKeepTheCenterOpen() throws Exception {
         assumeTrue(ValueAnimator.areAnimatorsEnabled());
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             AtomicReference<ExamSpiralView> spiral = new AtomicReference<>();
             screen.onActivity(activity -> {
                 // Exercise the actual exam layout without starting or editing a saved assessment.

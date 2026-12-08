@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/voice_controls" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+    android:orientation="vertical" android:paddingHorizontal="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <Button android:id="@+id/voice_speak" style="@style/Control"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="4dp"
+            android:enabled="false" android:text="@string/voice_speak"/>
+        <Button android:id="@+id/voice_read" style="@style/Control"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="4dp"
+            android:enabled="false" android:text="@string/voice_read"/>
+        <Spinner android:id="@+id/voice_language" android:layout_width="0dp"
+            android:layout_height="50dp" android:layout_weight="1"
+            android:contentDescription="@string/voice_language" android:enabled="false"
+            android:entries="@array/voice_languages"/>
+    </LinearLayout>
+    <CheckBox android:id="@+id/voice_hands_free" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="48dp" android:enabled="false"
+        android:text="@string/voice_hands_free"/>
+    <TextView android:id="@+id/voice_status" style="@style/Label.Muted"
+        android:layout_width="match_parent" android:accessibilityLiveRegion="polite"
+        android:paddingStart="8dp" android:paddingBottom="4dp"
+        android:text="@string/voice_unavailable"/>
+</LinearLayout>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neurolingua - App Storyboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #30243f;
+      --muted: #71677c;
+      --accent: #674395;
+      --accent-soft: #e8def1;
+      --paper: #f4eff9;
+      --line: #d7cde0;
+      --surface: #fff;
+      --success: #2f7253;
+      --danger: #b3261e;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eceaf0; color: var(--ink); }
+    .masthead { max-width: 1500px; margin: auto; padding: 36px 34px 20px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 6px; font: 500 clamp(36px, 5vw, 58px)/1 Georgia, serif; letter-spacing: -.04em; }
+    .masthead p { max-width: 820px; margin: 10px 0; color: var(--muted); line-height: 1.55; }
+    .key { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .key span, .status {
+      display: inline-flex; align-items: center; border-radius: 999px;
+      padding: 6px 10px; background: #dfece5; color: var(--success);
+      font-size: 10px; font-weight: 800;
+    }
+    .board {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 26px; max-width: 1500px; margin: auto; padding: 12px 34px 48px; align-items: start;
+    }
+    .panel { min-width: 0; break-inside: avoid; }
+    .panel-head { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .panel h2 { margin: 0; font-size: 15px; }
+    .status { flex: 0 0 auto; padding: 5px 8px; font-size: 9px; text-transform: uppercase; }
+    .status.future { background: #eee9f2; color: var(--muted); }
+    .phone {
+      width: 100%; max-width: 360px; min-height: 680px; margin: 0 auto;
+      padding: 9px; overflow: hidden; border: 1px solid #bbb6c1;
+      border-radius: 31px; background: #211f26; box-shadow: 0 14px 30px rgb(38 29 47 / 13%);
+    }
+    .screen {
+      position: relative; display: flex; min-height: 660px; flex-direction: column;
+      overflow: hidden; border-radius: 23px; background: var(--paper);
+    }
+    .sysbar { display: flex; height: 28px; flex: 0 0 28px; align-items: center; justify-content: space-between; padding: 2px 16px 0; font-size: 9px; font-weight: 750; }
+    .appview { flex: 1; min-height: 0; overflow: hidden; padding: 10px 17px 14px; }
+    .scrollview { height: 100%; overflow: hidden; }
+    .top { display: flex; min-height: 39px; align-items: center; gap: 9px; }
+    .brand { display: flex; flex: 1; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; }
+    .brand-mark {
+      display: grid; width: 25px; height: 25px; place-items: center;
+      border: 5px double var(--accent); border-radius: 50%; color: transparent;
+    }
+    .icon {
+      display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center;
+      border: 1px solid var(--line); border-radius: 11px; color: var(--ink); font-size: 13px;
+    }
+    .back { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); font-size: 16px; }
+    .kicker { margin: 18px 0 4px; color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h3 { margin: 0; font: 500 27px/1.04 Georgia, serif; letter-spacing: -.03em; }
+    h4 { margin: 0; font-size: 12px; }
+    p { margin: 8px 0; font-size: 12px; line-height: 1.5; }
+    .muted { color: var(--muted); }
+    .hero {
+      position: relative; margin-top: 17px; padding: 17px 15px 14px; overflow: hidden;
+      border-radius: 18px; background: linear-gradient(135deg, #513077, #704998); color: #fff;
+    }
+    .hero:after {
+      position: absolute; top: -34px; right: -24px; width: 105px; height: 105px;
+      border: 1px solid rgb(255 255 255 / 35%); border-radius: 50%;
+      box-shadow: 0 0 0 9px rgb(255 255 255 / 7%), 0 0 0 20px rgb(255 255 255 / 5%); content: "";
+    }
+    .hero h3, .hero p, .hero small, .hero button { position: relative; z-index: 1; }
+    .hero h3 { max-width: 180px; font-size: 23px; }
+    .hero p { max-width: 190px; }
+    .hero small { display: block; margin-top: 9px; font-size: 9px; }
+    button {
+      width: 100%; min-height: 48px; margin-top: 8px; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: 11px; background: rgb(255 255 255 / 35%);
+      color: var(--ink); text-align: left; font: inherit; font-size: 12px; font-weight: 650; line-height: 1.25;
+    }
+    button.primary { border-color: var(--accent); background: var(--accent); color: #fff; text-align: center; }
+    .hero button { border-color: #fff; background: #fff; color: #38264d; }
+    .section { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px;
+      background: rgb(255 255 255 / 45%); font-size: 9px; line-height: 1.4;
+    }
+    .row strong { font-size: 10px; }
+    .score { color: var(--accent); font: 500 22px Georgia, serif; }
+    .pill { display: inline-block; padding: 5px 8px; border-radius: 99px; background: var(--accent-soft); font-size: 8px; }
+    .progress { height: 4px; margin-top: 9px; border-radius: 5px; background: var(--line); }
+    .progress span { display: block; width: 29%; height: 100%; border-radius: inherit; background: var(--accent); }
+    .prompt { margin: 34px 0 10px; text-align: center; font: 500 24px/1.2 Georgia, serif; }
+    .spiral-stage {
+      display: grid; height: 116px; margin: 10px 0; place-items: center;
+      overflow: hidden; border-radius: 14px; background: #302044;
+    }
+    .spiral { position: relative; width: 82px; height: 82px; border: 7px solid #9f73d1; border-radius: 50%; opacity: .9; }
+    .spiral:before, .spiral:after { position: absolute; content: ""; border-radius: 50%; }
+    .spiral:before { inset: 10px; border: 5px solid #c9a4ef; }
+    .spiral:after { inset: 25px; background: #d7baf5; }
+    .spiral-stage .spiral { width: 94px; height: 94px; }
+    .center { text-align: center; }
+    .input { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: #81788b; font-size: 9px; }
+    .voice-panel { margin-top: 8px; padding: 7px; border: 1px solid var(--line); border-radius: 11px; background: rgb(255 255 255 / 35%); }
+    .voice-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .voice-actions button { min-height: 31px; margin: 0; padding: 5px 3px; border-radius: 8px; background: #fff; text-align: center; font-size: 7px; }
+    .language { display: grid; min-height: 31px; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 8px; }
+    .hands-free { display: flex; min-height: 28px; align-items: center; gap: 6px; color: var(--muted); font-size: 7px; }
+    .hands-free input { width: 12px; height: 12px; margin: 0; }
+    .action-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 7px; margin-top: 8px; }
+    .action-row button { margin: 0; text-align: center; }
+    .home-fab {
+      position: absolute; right: 15px; bottom: 64px; z-index: 3;
+      display: grid; width: 42px; height: 42px; place-items: center;
+      border: 0; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 3px 8px rgb(38 29 47 / 22%); color: white; font-weight: 800;
+    }
+    .bottom-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr); height: 56px;
+      align-items: end; border-top: 1px solid var(--line); background: #f1ecf6;
+    }
+    .nav-item { display: grid; height: 52px; place-items: center; align-content: center; gap: 3px; color: var(--muted); font-size: 7px; }
+    .nav-item.active { color: var(--accent); font-weight: 800; }
+    .nav-icon { width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 5px; }
+    .chat { max-width: 88%; padding: 10px; border-radius: 13px; background: #fff; font-size: 9px; line-height: 1.45; }
+    .chat.you { margin: 11px 0 8px auto; background: var(--accent); color: white; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
+    .swatches span { height: 35px; border: 1px solid rgb(0 0 0 / 10%); border-radius: 9px; }
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+    .calendar span { display: grid; height: 28px; place-items: center; border-radius: 7px; background: rgb(255 255 255 / 50%); font-size: 8px; }
+    .calendar .selected { background: var(--accent); color: white; }
+    .calendar .marked { box-shadow: inset 0 -4px 0 #56a17c; }
+    .footer { max-width: 1500px; margin: auto; padding: 0 34px 38px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    @media (max-width: 640px) {
+      .masthead { padding: 28px 20px 14px; }
+      .board { padding: 10px 20px 36px; gap: 20px; }
+      .footer { padding: 0 20px 30px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .masthead { padding-top: 20px; }
+      .board { grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 8px 20px 22px; }
+      .phone { box-shadow: none; }
+      .footer { padding-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="eyebrow">Product storyboard · Android</div>
+    <h1>Neurolingua</h1>
+    <p>Current app storyboard reconstructed from the Android layouts and implementation: local demo sign-in, guided 24-step assessment, manual reviewer scoring, care overview, medication tracking, calendar, chats, access controls, Neo, and appearance settings.</p>
+    <div class="key"><span>Current implementation</span><span>Local UI demo data</span><span>Not a diagnostic tool</span></div>
+  </header>
+
+  <main class="board">
+    <article class="panel">
+      <div class="panel-head"><h2>01 · Sign in</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview" style="padding-top:64px">
+        <div class="brand"><span class="brand-mark"></span>Neurolingua</div>
+        <h3 style="margin-top:28px">Welcome to Neurolingua</h3>
+        <p class="muted">Sign in to your local demo account.</p>
+        <div class="input" style="margin-top:22px">Email address</div>
+        <div class="input">Password</div>
+        <p class="muted" style="text-align:right">Forgot password?</p>
+        <button class="primary">Sign in</button><button>Register</button>
+        <p class="muted" style="font-size:8px">Initial demo accounts: patient, caregiver, and doctor.</p>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>02 · Assessment mode</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Guided assessment</h4></div>
+        <h3 style="margin-top:24px">Choose assessment mode</h3>
+        <p class="muted">Choose the experience that matches who is available to help.</p>
+        <div class="row" style="min-height:68px"><strong>Caregiver / Examiner Assisted</strong><span>○</span></div>
+        <div class="row" style="min-height:68px;background:var(--accent-soft);border-color:var(--accent)"><strong>Self-Administered<br><span class="muted">(Auto-Scored)</span></strong><span>●</span></div>
+        <div class="section"><h4>Saved location for auto-scoring</h4>
+          <div class="input">Region / state</div><div class="input">District / county</div><div class="input">City / town</div>
+          <div class="input">Building / home</div><div class="input">Floor</div>
+        </div>
+        <button class="primary" style="margin-top:14px">Start assessment</button>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>03 · Patient Home</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div>
+        <div class="appview" style="height:486px">
+          <div class="top"><div class="brand"><span class="brand-mark"></span>Neurolingua</div><div class="icon">⚙</div></div>
+          <div class="kicker">Home</div><h3>Your check-in</h3>
+          <div class="hero"><h3>Guided assessment</h3><p>A 24-step check-in with spoken prompts and examiner-observed tasks.</p><small>24 steps · 30 possible points</small><button>Start Test　→</button></div>
+          <div class="section"><h4>Care overview</h4><p class="muted">Active medications: 1<br>Doses scheduled today: 2<br>Check-ins scored today: 1</p></div>
+          <div class="section"><h4>Last scored test</h4><div class="row"><div><strong>Guided assessment</strong><br><span class="muted">Tuesday, 8 December</span></div><span class="score">26/30</span></div></div>
+          <button>Open calendar</button><button>Medications</button><button>Assessment history</button>
+        </div>
+        <div class="home-fab">?</div>
+        <div class="bottom-nav"><div class="nav-item active"><span class="nav-icon"></span>Home</div><div class="nav-item"><span class="nav-icon"></span>Chats</div><div class="nav-item"><span class="nav-icon"></span>People</div><div class="nav-item"><span class="nav-icon"></span>Alerts</div><div class="nav-item"><span class="nav-icon"></span>Menu</div></div>
+      </div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>04 · Role dashboard</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div>
+        <div class="appview" style="height:486px">
+          <div class="kicker" style="margin-top:12px">Care dashboard</div><h3>Welcome, care team</h3>
+          <p class="muted">Patient health information stays hidden until the patient grants access.</p>
+          <div class="section"><h4>Shared patient overview</h4><p>Access is controlled by the patient. Messages do not grant health-data access.</p></div>
+          <button>Medication tracker</button><button>Progress timeline</button><button>Risk-framing overview</button><button>Clinic locator</button><button>Export report</button><button>Manage care-team access</button>
+        </div>
+        <div class="bottom-nav"><div class="nav-item"><span class="nav-icon"></span>Home</div><div class="nav-item"><span class="nav-icon"></span>Chats</div><div class="nav-item active"><span class="nav-icon"></span>People</div><div class="nav-item"><span class="nav-icon"></span>Alerts</div><div class="nav-item"><span class="nav-icon"></span>Menu</div></div>
+      </div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>05 · Guided assessment</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Guided assessment</h4></div>
+        <div class="top" style="margin-top:14px"><div class="kicker" style="margin:0">Time orientation</div><span class="muted" style="font-size:9px">Step 2 of 24</span></div>
+        <div class="progress"><span></span></div>
+        <div class="prompt">What month are we in?</div>
+        <div class="spiral-stage"><div class="spiral"></div></div>
+        <p class="center"><strong>Your turn</strong></p><p class="center muted">Enter an answer or examiner note.</p>
+        <div class="voice-panel">
+          <div class="voice-actions"><button>Speak unavailable</button><button>Read aloud unavailable</button><div class="language">English ▾</div></div>
+          <label class="hands-free"><input type="checkbox" disabled>Listen after Neo finishes speaking</label>
+        </div>
+        <div class="action-row"><button>No response</button><button class="primary">Type answer</button></div>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>06 · Examiner task</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Guided assessment</h4></div>
+        <div class="top" style="margin-top:14px"><div class="kicker" style="margin:0">Examiner-observed task</div><span class="muted" style="font-size:9px">Step 19 of 24</span></div>
+        <div class="progress"><span style="width:79%"></span></div>
+        <p style="margin-top:24px;font-size:12px">Take this paper with your right hand, fold it in half, and put it on the floor.</p>
+        <div class="spiral-stage"><div class="spiral"></div></div>
+        <p class="center"><strong>Examiner task</strong></p><p class="center muted">Record an observation for later review.</p>
+        <div class="input">Observer notes</div><button class="primary">Review answer</button>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>07 · Assessment complete</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview" style="display:flex;flex-direction:column">
+        <div class="top"><div class="brand"><span class="brand-mark"></span>Neurolingua</div></div>
+        <div style="height:100px"></div><div class="kicker">Guided assessment</div><h3>Test complete</h3>
+        <p style="font-size:12px">Responses are saved locally and the check-in is awaiting reviewer scoring.</p>
+        <button class="primary" style="margin-top:22px">Back to Home</button>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>08 · Answer review &amp; scoring</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Review answers</h4></div>
+        <div class="kicker">Reviewer scoring</div><h3>Check each response</h3>
+        <p class="muted">Award points using the reference. Partial credit is allowed where specified.</p>
+        <div class="row"><div><strong>What month are we in?</strong><br><span class="muted">Answer: December</span></div><span class="pill">1 / 1</span></div>
+        <div class="row"><div><strong>Registration</strong><br><span class="muted">apple, river, chair</span></div><span class="pill">3 / 3</span></div>
+        <div class="row"><div><strong>Three-step command</strong><br><span class="muted">Observer notes available</span></div><span class="pill">0–3 pts</span></div>
+        <button class="primary" style="margin-top:18px">Save score</button>
+        <p class="muted center">Reviewer-entered score · not an ML diagnosis</p>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>09 · Assessment history</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Assessment history</h4></div>
+        <h3 style="margin-top:20px">Progress history</h3>
+        <p class="muted">Scored check-ins stored on this phone.</p>
+        <div class="row"><div><strong>Tuesday, 8 December</strong><br><span class="muted">Guided assessment</span></div><span class="score">26/30</span></div>
+        <div class="row"><div><strong>Monday, 1 December</strong><br><span class="muted">Guided assessment</span></div><span class="score">24/30</span></div>
+        <button>Export PDF</button><button>Print report</button>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>10 · Scored record</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Test record</h4></div>
+        <div class="kicker">Tuesday, 8 December</div><h3>26 of 30 points</h3>
+        <div class="section"><h4>What month are we in?</h4><p>Answer: December</p><p class="muted">Awarded 1 of 1 point</p></div>
+        <div class="section"><h4>Registration</h4><p>Answer: apple, river, chair</p><p class="muted">Awarded 3 of 3 points</p></div>
+        <div class="section"><h4>Three-step command</h4><p>Observer notes appear with the item’s awarded points.</p></div>
+        <button>Export PDF</button><button>Print report</button>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>11 · Medications</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Medications</h4></div>
+        <h3 style="margin-top:20px">Medication schedule</h3><p class="muted">Schedules and intake logs are stored locally on this device.</p>
+        <button class="primary">Add medication</button>
+        <div class="row"><div><strong>Example medicine</strong><br><span class="muted">1 tablet · Daily at 8:00 AM</span></div><span class="pill">Active</span></div>
+        <div class="row"><div><strong>Today’s doses</strong><br><span class="muted">Taken · 8:00 AM<br>Scheduled · 8:00 PM</span></div><span class="pill">2 doses</span></div>
+        <button>Log taken / skipped</button>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>12 · Care calendar</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Care calendar</h4></div>
+        <div class="top" style="margin-top:12px"><span class="back">‹</span><h4 style="flex:1;text-align:center">December 2026</h4><span class="back">›</span></div>
+        <div class="calendar"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          <span>29</span><span>30</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span class="selected marked">8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+        <div class="section"><h4>Tuesday, 8 December</h4><div class="row"><div><strong>Medication</strong><br><span class="muted">Dose taken · 8:00 AM</span></div></div><div class="row"><div><strong>Guided assessment</strong><br><span class="muted">Completed · 26/30</span></div></div></div>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>13 · Ask Neo</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview" style="height:486px">
+        <div class="top"><span class="back">←</span><h4 style="flex:1;text-align:center">Ask Neo</h4></div>
+        <div class="center" style="margin-top:18px"><div class="spiral" style="margin:auto;width:66px;height:66px"></div><h3 style="margin-top:12px;font-size:24px">Hi, I’m Neo.</h3><p class="muted">Ask about your last scored test.</p></div>
+        <button>Suggested questions　⌄</button>
+        <button>What was my last score?</button><button>Which questions did I miss?</button>
+        <div class="chat you">What was my last score?</div><div class="chat">On 8 December, you scored 26 out of 30 points.</div>
+        <div class="input" style="margin-top:10px">Message Neo…　➤</div>
+        <p class="muted center" style="font-size:8px">Local rule-based responses · not a generative AI model</p>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>14 · People &amp; access</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview" style="height:486px">
+        <h3 style="margin-top:8px">People and sharing</h3><p class="muted">Choose who can view or manage selected patient data.</p>
+        <div class="section"><h4>Caregiver account</h4><p class="muted">View data · Manage medications · Complete assessments · Review assessments</p><button>Manage permissions</button></div>
+        <div class="section"><h4>Doctor account</h4><p class="muted">No health data shared</p><button>Manage permissions</button></div>
+        <button>Set permissions for all contacts</button>
+        <p class="muted" style="font-size:8px">Local demo access only; it can be revoked at any time.</p>
+      </div><div class="bottom-nav"><div class="nav-item"><span class="nav-icon"></span>Home</div><div class="nav-item"><span class="nav-icon"></span>Chats</div><div class="nav-item active"><span class="nav-icon"></span>People</div><div class="nav-item"><span class="nav-icon"></span>Alerts</div><div class="nav-item"><span class="nav-icon"></span>Menu</div></div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>15 · Chats</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview" style="height:486px">
+        <h3 style="margin-top:8px">Chats</h3><p class="muted">Messages are stored on this device. They are not sent over a network.</p>
+        <div class="row"><div><strong>Care team group</strong><br><span class="muted">Local team conversation</span></div><span class="pill">Demo</span></div>
+        <div class="row"><div><strong>Dr. Example</strong><br><span class="muted">No patient data shared</span></div><span class="pill">Local</span></div>
+        <div class="row"><div><strong>Caregiver</strong><br><span class="muted">Open direct conversation</span></div><span class="pill">Local</span></div>
+      </div><div class="bottom-nav"><div class="nav-item"><span class="nav-icon"></span>Home</div><div class="nav-item active"><span class="nav-icon"></span>Chats</div><div class="nav-item"><span class="nav-icon"></span>People</div><div class="nav-item"><span class="nav-icon"></span>Alerts</div><div class="nav-item"><span class="nav-icon"></span>Menu</div></div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>16 · Menu</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview" style="height:486px">
+        <h3 style="margin-top:8px">Menu</h3>
+        <div class="section"><h4>Post-care management</h4><button>Home and assessment dashboard</button><button>Medication management</button><button>Care calendar</button><button>Progress timeline</button><button>Assessment reports</button></div>
+        <div class="section"><h4>Account settings</h4><button>Change email</button><button>Change password</button><button>Appearance and color</button><button>Manage patient access</button><button>Sign out</button></div>
+      </div><div class="bottom-nav"><div class="nav-item"><span class="nav-icon"></span>Home</div><div class="nav-item"><span class="nav-icon"></span>Chats</div><div class="nav-item"><span class="nav-icon"></span>People</div><div class="nav-item"><span class="nav-icon"></span>Alerts</div><div class="nav-item active"><span class="nav-icon"></span>Menu</div></div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>17 · Appearance settings</h2><span class="status">Implemented</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Settings</h4></div>
+        <h3 style="margin-top:20px">Appearance</h3>
+        <div class="row"><span>Follow system</span><span>●</span></div><div class="row"><span>Light</span><span>○</span></div><div class="row"><span>Dark</span><span>○</span></div>
+        <div class="section"><h4>Color theme</h4><p class="muted">Choose a palette for the app and spiral.</p></div>
+        <div class="spiral-stage"><div class="spiral"></div></div>
+        <div class="swatches"><span style="background:#7750a3"></span><span style="background:#347e98"></span><span style="background:#b55270"></span><span style="background:#44745b"></span><span style="background:#b27a34"></span><span style="background:#657080"></span></div>
+        <p class="muted center" style="font-size:8px">Violet · Ocean · Rose · Forest · Amber · Slate · Custom</p>
+      </div></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>18 · Future speech / ML</h2><span class="status future">Not integrated</span></div>
+      <div class="phone"><div class="screen"><div class="sysbar"><span>9:41</span><span>● ● ▰</span></div><div class="appview">
+        <div class="top"><span class="back">←</span><h4>Guided assessment</h4></div>
+        <div class="kicker">Future concept</div><h3>Speech unavailable</h3>
+        <div class="spiral-stage"><div class="spiral"></div></div>
+        <p>Voice controls are presentation-only in the current build. Answers are entered manually.</p>
+        <div class="row"><span>Speech transcription</span><span class="pill">Not integrated</span></div>
+        <div class="row"><span>Trained scoring model</span><span class="pill">Not integrated</span></div>
+        <div class="row"><span>Generative Neo</span><span class="pill">Not integrated</span></div>
+        <div class="row"><span>Production accounts</span><span class="pill">Not integrated</span></div>
+      </div></div></div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <strong>Notes:</strong> This is an illustrative storyboard, not live-device captures.
+    Example accounts, scores, medications, calendar entries, chats, and care-team data are sample UI content.
+    All data is stored locally in the Android demo; there is no server authentication, network messaging,
+    speech transcription, trained assessment model, or production medical-data service.
+  </footer>
+</body>
+</html>

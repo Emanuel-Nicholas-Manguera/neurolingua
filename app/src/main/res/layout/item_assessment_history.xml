@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp" android:minHeight="72dp" android:padding="14dp"
+    android:gravity="center_vertical" android:orientation="horizontal"
+    android:background="@drawable/button_outline" android:clickable="true" android:focusable="true">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical"
+        android:importantForAccessibility="noHideDescendants">
+        <TextView android:id="@+id/history_date" style="@style/Label.Subhead"
+            android:layout_width="match_parent" android:textSize="17sp"/>
+        <TextView style="@style/Label.Muted" android:layout_width="match_parent"
+            android:text="@string/orientation"/>
+    </LinearLayout>
+    <TextView android:id="@+id/history_score" style="@style/Label.Subhead"
+        android:tag="accent" android:textColor="?attr/paletteAccent" android:textSize="20sp"
+        android:importantForAccessibility="no"/>
+</LinearLayout>

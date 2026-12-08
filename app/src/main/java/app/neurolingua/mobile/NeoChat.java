@@ -19,7 +19,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 
-final class MariaChat {
+final class NeoChat {
     static final class Conversation {
         final ArrayList<String> messages;
         String draft;
@@ -69,7 +69,7 @@ final class MariaChat {
     private final ImageButton send;
     private final Button suggestionToggle;
 
-    MariaChat(Activity activity, AssessmentStore store, Conversation conversation) {
+    NeoChat(Activity activity, AssessmentStore store, Conversation conversation) {
         this.activity = activity;
         this.store = store;
         this.conversation = conversation;
@@ -167,7 +167,7 @@ final class MariaChat {
         if (announce) bubble.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         messages.addView(bubble, layout);
         bubble.setText(text);
-        bubble.setContentDescription(activity.getString(outgoing ? R.string.you_said : R.string.maria_replied, text));
+        bubble.setContentDescription(activity.getString(outgoing ? R.string.you_said : R.string.neo_replied, text));
     }
 
     private void showConversation() {

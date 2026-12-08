@@ -49,7 +49,7 @@ public class AppearanceModeTest {
     }
 
     private void assertOceanLaunch(AppearanceMode expectedMode, int expectedNight) {
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             screen.onActivity(activity -> {
                 Configuration actual = activity.getResources().getConfiguration();
                 assertEquals(expectedNight, actual.uiMode & Configuration.UI_MODE_NIGHT_MASK);
@@ -68,7 +68,7 @@ public class AppearanceModeTest {
         ColorTheme previous = ColorTheme.VIOLET;
         previous.save(app);
         AppearanceMode.SYSTEM.save(app);
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             screen.onActivity(activity -> activity.findViewById(R.id.settings).performClick());
             for (AppearanceMode mode : AppearanceMode.values()) {
                 tap(screen, mode.optionId);
@@ -84,7 +84,7 @@ public class AppearanceModeTest {
             screen.recreate();
             assertSelection(screen, AppearanceMode.LIGHT, ColorTheme.AMBER);
         }
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             screen.onActivity(activity -> activity.findViewById(R.id.settings).performClick());
             assertSelection(screen, AppearanceMode.LIGHT, ColorTheme.AMBER);
         }

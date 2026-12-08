@@ -23,17 +23,24 @@ final class RecordAssistant {
         String prefix = newerTestPending ? "Your newest completed test is awaiting a score. " : "";
         String when = scored.displayDate();
         if (!missed) {
-            return prefix + "On " + when + ", you scored " + scored.score() + " out of " + scored.items().size() + ".";
+            boolean selfMode = scored.items().stream()
+                    .anyMatch(item -> item.source().startsWith("self-"));
+            String mode = selfMode ? " This result was self-administered and auto-scored." : "";
+            return prefix + "On " + when + ", you scored " + scored.score() + " out of "
+                    + scored.totalPoints() + " points." + mode;
         }
-        int errors = scored.items().size() - scored.score();
-        if (errors == 0) return prefix + "All your answers on " + when + " were marked correct.";
+        int errors = scored.totalPoints() - scored.score();
+        if (errors == 0) return prefix + "All your answers on " + when + " received full marks.";
         if (COUNT.matcher(input).find()) {
-            return prefix + "You missed " + errors + " out of " + scored.items().size() + " questions on " + when + ".";
+            return prefix + "You missed " + errors + " out of " + scored.totalPoints() + " points on " + when + ".";
         }
-        StringBuilder response = new StringBuilder(prefix).append("Marked incorrect on ").append(when).append(":");
+        StringBuilder response = new StringBuilder(prefix).append("Items with missed points on ").append(when).append(":");
         for (Assessment.Item item : scored.items()) {
-            if (item.mark() == 0) {
+            if (item.mark() < item.maxPoints()) {
                 response.append("\n\n").append(item.prompt()).append("\nYour answer: “").append(item.answer()).append("”");
+                if (item.source().startsWith("self-")) {
+                    response.append("\nAuto-scored digital action");
+                }
             }
         }
         return response.toString();

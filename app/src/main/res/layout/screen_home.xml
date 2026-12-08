@@ -38,9 +38,27 @@
 
             <Space android:layout_width="1dp" android:layout_height="30dp"/>
             <View android:tag="divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/paletteOutline"/>
+            <TextView style="@style/Label.Subhead" android:layout_marginTop="18dp"
+                android:text="@string/dashboard_title"/>
+            <TextView android:id="@+id/dashboard_summary" style="@style/Label.Muted"
+                android:layout_marginTop="8dp" android:text="@string/dashboard_summary_empty"/>
+            <Button android:id="@+id/risk_dashboard" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="12dp" android:text="@string/dashboard_risk"/>
+            <Button android:id="@+id/progress_timeline" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="8dp" android:text="@string/dashboard_progress_timeline"/>
+            <Button android:id="@+id/manage_care_team" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="8dp" android:text="@string/dashboard_care_team"/>
+            <Button android:id="@+id/export_report" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="8dp" android:text="@string/dashboard_export"/>
             <TextView style="@style/Label.Subhead" android:layout_marginTop="18dp" android:text="@string/last_test"/>
             <TextView android:id="@+id/last_result" style="@style/Label.Muted"
                 android:layout_marginTop="8dp" android:text="@string/no_test"/>
+            <Button android:id="@+id/calendar" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="10dp" android:text="@string/open_calendar"/>
+            <Button android:id="@+id/find_care" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="8dp" android:text="@string/find_care"/>
+            <Button android:id="@+id/medications" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="10dp" android:text="@string/medications"/>
             <LinearLayout android:id="@+id/open_record" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="6dp" android:minHeight="68dp" android:gravity="center_vertical"
                 android:tag="recordRow" android:background="?android:attr/selectableItemBackground" android:clickable="true"
@@ -55,6 +73,8 @@
                 <TextView style="@style/Label" android:id="@+id/last_score" android:textSize="24sp"
                     android:tag="accent" android:fontFamily="serif" android:textColor="?attr/paletteAccent" android:importantForAccessibility="no"/>
             </LinearLayout>
+            <Button android:id="@+id/history" style="@style/Control" android:layout_width="match_parent"
+                android:layout_marginTop="10dp" android:text="@string/assessment_history"/>
             <TextView android:id="@+id/pending" style="@style/Label" android:layout_marginTop="12dp"
                 android:text="@string/pending_test" android:visibility="gone"/>
             <Button android:id="@+id/review" style="@style/Control" android:layout_width="match_parent"
@@ -65,6 +85,6 @@
         android:layout_gravity="end" android:layout_marginEnd="20dp" android:layout_marginTop="4dp"
         android:layout_marginBottom="16dp" android:tag="accentCircle" android:background="@drawable/assistant_button"
         android:elevation="2dp"
-        android:src="@drawable/ic_help" android:scaleType="center" android:contentDescription="@string/ask_maria"
-        android:tooltipText="@string/ask_maria"/>
+        android:src="@drawable/ic_help" android:scaleType="center" android:contentDescription="@string/ask_neo"
+        android:tooltipText="@string/ask_neo"/>
 </LinearLayout>

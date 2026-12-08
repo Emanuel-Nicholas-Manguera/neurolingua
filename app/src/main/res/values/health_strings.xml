@@ -1,0 +1,100 @@
+<resources>
+    <string name="medications">Medications</string>
+    <string name="medication_title">Medication schedule</string>
+    <string name="medication_local_notice">Medication details are stored on this phone. Care-team access and management depend on the patient’s permissions.</string>
+    <string name="medication_empty">No medications added yet.</string>
+    <string name="add_medication">Add medication</string>
+    <string name="edit_medication">Edit</string>
+    <string name="back_medications">Back to medications</string>
+    <string name="medication_name_label">Medication name</string>
+    <string name="medication_dose_label">Dose or amount</string>
+    <string name="medication_instructions_label">Instructions (optional)</string>
+    <string name="medication_recurrence_label">Schedule</string>
+    <string name="recurrence_daily">Every day</string>
+    <string name="recurrence_weekly">Once a week</string>
+    <string name="recurrence_as_needed">As needed (no automatic reminder)</string>
+    <string name="medication_weekday_label">Day of week</string>
+    <string name="medication_time_label">Scheduled dose time</string>
+    <string name="enable_medication_reminders">Enable dose notifications</string>
+    <string name="reminder_approximate_notice">Android may delay notifications because of battery settings.</string>
+    <string name="notification_permission_title">Allow medication notifications?</string>
+    <string name="notification_permission_message">Android notification permission is needed to show dose reminders. You can still save the medication without reminders.</string>
+    <string name="medication_reminder_channel">Medication reminders</string>
+    <string name="medication_reminder_title">Medication reminder</string>
+    <string name="medication_reminder_message">A scheduled dose is due. Open Neurolingua to review your schedule.</string>
+    <string name="dashboard_title">Care overview</string>
+    <string name="dashboard_summary_empty">Your local care activity will appear here.</string>
+    <string name="dashboard_summary">Active medications: %1$d\nDoses scheduled today: %2$d\nCheck-ins scored today: %3$d</string>
+    <string name="open_calendar">Open calendar</string>
+    <string name="find_care">Search nearby care in a map app</string>
+    <string name="external_care_search_title">Open an external map app?</string>
+    <string name="external_care_search_message">The map app you choose will receive the search “cognitive health clinic near me.” Neurolingua will not send your assessment or medication data. Verify results and services directly with the provider.</string>
+    <string name="external_care_search_action">Choose map app</string>
+    <string name="external_care_search_unavailable">No map app is available to handle this search.</string>
+    <string name="calendar_title">Care calendar</string>
+    <string name="calendar_date_picker">Choose date</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_selected_date">Selected: %1$s</string>
+    <string name="calendar_activity_legend">Accent marker: medication taken · Green marker: assessment completed</string>
+    <string name="calendar_activity_medication">Medication taken</string>
+    <string name="calendar_activity_assessment">Assessment completed</string>
+    <string name="calendar_assessment_pending">Completed · awaiting review</string>
+    <string name="next_symbol" translatable="false">→</string>
+    <string name="calendar_local_notice">Select a day to see its scheduled doses, intake logs, and completed assessments.</string>
+    <string name="calendar_empty">No scheduled doses, intake logs, or completed assessments for this date.</string>
+    <string name="calendar_medication_title">%1$s · %2$s</string>
+    <string name="calendar_medication_generic">Medication dose</string>
+    <string name="calendar_medication_detail">%1$s · %2$s</string>
+    <string name="calendar_dose_scheduled">Scheduled</string>
+    <string name="calendar_logged_intake">Dose logged · %1$s</string>
+    <string name="calendar_assessment_title">Completed check-in</string>
+    <string name="calendar_assessment_score">Score: %1$d out of %2$d</string>
+    <string name="export_pdf">Export PDF</string>
+    <string name="print_report">Print</string>
+    <string name="pdf_title">Neurolingua assessment report</string>
+    <string name="pdf_generated">Generated on %1$s · Exported from local app data</string>
+    <string name="pdf_assessment_date">Check-in · %1$s</string>
+    <string name="pdf_score">Score: %1$d out of %2$d</string>
+    <string name="pdf_question">Assessment step %1$d · %2$s</string>
+    <string name="pdf_answer">Recorded answer: %1$s</string>
+    <string name="pdf_item_score">Points awarded: %1$d of %2$d</string>
+    <string name="pdf_footer">Neurolingua · page %1$d</string>
+    <string name="pdf_export_failed">Could not create or save the PDF: %1$s</string>
+    <string name="pdf_export_success">The PDF was saved to the location you selected.</string>
+    <string name="medication_start_label">Start date</string>
+    <string name="medication_end_label">End date</string>
+    <string name="medication_no_end_date">No end date</string>
+    <string name="medication_active">Medication is active</string>
+    <string name="save_medication">Save medication</string>
+    <string name="deactivate_medication">Deactivate medication</string>
+    <string name="medication_inactive">Inactive · past intake records are kept</string>
+    <string name="daily_schedule">Every day · %1$s</string>
+    <string name="weekly_schedule">Every %1$s · %2$s</string>
+    <string name="as_needed_schedule">As needed · no fixed time</string>
+    <string name="medication_starts_no_end">Starts %1$s · no end date</string>
+    <string name="medication_date_range">From %1$s through %2$s</string>
+    <string name="log_intake">Log dose</string>
+    <string name="intake_history">History</string>
+    <string name="log_intake_title">Record this dose</string>
+    <string name="intake_taken">Taken</string>
+    <string name="intake_skipped">Skipped</string>
+    <string name="intake_history_title">Intake history</string>
+    <string name="intake_history_empty">No intake records for this medication.</string>
+    <string name="intake_history_row">%1$s · %2$s</string>
+    <string name="medication_end_before_start">End date must be on or after the start date.</string>
+    <string name="medication_name_required">Enter a medication name.</string>
+    <string name="medication_dose_required">Enter the prescribed dose or amount.</string>
+    <string name="confirm_deactivate_title">Deactivate medication?</string>
+    <string name="confirm_deactivate_message">This stops it appearing as active. Existing intake records will be kept.</string>
+    <string name="confirm_deactivate_action">Deactivate</string>
+    <string-array name="weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+</resources>

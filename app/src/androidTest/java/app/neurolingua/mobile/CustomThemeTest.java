@@ -54,7 +54,7 @@ public class CustomThemeTest {
         for (AppearanceMode mode : new AppearanceMode[]{AppearanceMode.LIGHT, AppearanceMode.DARK}) {
             mode.save(app);
             CustomPalette expected = new CustomPalette(coral, mode == AppearanceMode.DARK);
-            try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
                 screen.onActivity(activity -> {
                     assertEquals(ColorTheme.CUSTOM, ColorTheme.selected(activity));
                     ViewGroup content = activity.findViewById(android.R.id.content);
@@ -77,7 +77,7 @@ public class CustomThemeTest {
     public void pickerValidatesDraftsRestoresThemAndAppliesOnlyOnConfirmation() {
         ColorTheme.OCEAN.save(app);
         AppearanceMode.DARK.save(app);
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             screen.onActivity(activity -> {
                 activity.findViewById(R.id.settings).performClick();
                 activity.findViewById(R.id.theme_custom).performClick();
@@ -135,7 +135,7 @@ public class CustomThemeTest {
         ColorTheme.useCustom(app, coral);
         for (AppearanceMode mode : new AppearanceMode[]{AppearanceMode.LIGHT, AppearanceMode.DARK}) {
             mode.save(app);
-            try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync();
                 screen.onActivity(activity -> {
                     ImageButton assistant = activity.findViewById(R.id.help);
@@ -149,7 +149,7 @@ public class CustomThemeTest {
                     assertEquals(Math.round(20 * density), endMargin);
                     assertEquals(Math.round(16 * density), home.getHeight() - assistant.getBottom());
                     assertTrue(scroll.getBottom() <= assistant.getTop());
-                    assertEquals("Ask Maria", assistant.getContentDescription().toString());
+                    assertEquals("Ask Neo", assistant.getContentDescription().toString());
                     assertEquals(assistant.getContentDescription(), assistant.getTooltipText());
                     CustomPalette palette = new CustomPalette(coral, mode == AppearanceMode.DARK);
                     assertEquals(palette.get(R.attr.paletteOnAccent), assistant.getImageTintList().getDefaultColor());
@@ -166,25 +166,25 @@ public class CustomThemeTest {
         throw new AssertionError("Expected the custom color dialog");
     }
 
-    @Test public void mariaChatUsesTheCustomPaletteForBothSpeakersInLightAndDark() {
+    @Test public void neoChatUsesTheCustomPaletteForBothSpeakersInLightAndDark() {
         int teal = 0xFF00887A;
         ColorTheme.useCustom(app, teal);
         for (AppearanceMode mode : new AppearanceMode[]{AppearanceMode.LIGHT, AppearanceMode.DARK}) {
             mode.save(app);
             CustomPalette palette = new CustomPalette(teal, mode == AppearanceMode.DARK);
-            try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
                 screen.onActivity(activity -> {
                     activity.findViewById(R.id.help).performClick();
                     activity.findViewById(R.id.suggest_score).performClick();
                     LinearLayout messages = activity.findViewById(R.id.chat_messages);
                     TextView user = (TextView) messages.getChildAt(0);
-                    TextView maria = (TextView) messages.getChildAt(1);
+                    TextView neo = (TextView) messages.getChildAt(1);
                     assertEquals(palette.get(R.attr.paletteOnAccent), user.getCurrentTextColor());
                     assertEquals(palette.get(R.attr.paletteAccent),
                             ((GradientDrawable) user.getBackground()).getColor().getDefaultColor());
-                    assertEquals(palette.get(R.attr.paletteText), maria.getCurrentTextColor());
+                    assertEquals(palette.get(R.attr.paletteText), neo.getCurrentTextColor());
                     assertEquals(palette.get(R.attr.paletteSurfaceVariant),
-                            ((GradientDrawable) maria.getBackground()).getColor().getDefaultColor());
+                            ((GradientDrawable) neo.getBackground()).getColor().getDefaultColor());
                 });
             }
         }

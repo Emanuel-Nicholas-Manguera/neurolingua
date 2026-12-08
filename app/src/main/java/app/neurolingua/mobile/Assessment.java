@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Locale;
 
 record Assessment(long id, LocalDate day, String status, List<Item> items) {
-    record Item(int position, String prompt, String reference, String answer,
-                String source, boolean confirmed, Integer mark) { }
+    record Item(int position, String section, String inputType, String prompt, String reference,
+                String answer, String source, boolean confirmed, int maxPoints, Integer mark) { }
 
     String displayDate() {
         return day.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
@@ -17,6 +17,12 @@ record Assessment(long id, LocalDate day, String status, List<Item> items) {
         if (!AssessmentStore.SCORED.equals(status)) throw new IllegalStateException("Score pending");
         int points = 0;
         for (Item item : items) points += item.mark();
+        return points;
+    }
+
+    int totalPoints() {
+        int points = 0;
+        for (Item item : items) points += item.maxPoints();
         return points;
     }
 

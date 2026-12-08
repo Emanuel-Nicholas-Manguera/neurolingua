@@ -8,3 +8,15 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+*.apk
+*.f32
+
+*.apk
+*.f32
+*.pt
+*.pth
+*.bin
+*.onnx
+*.zip
+*.tar.gz

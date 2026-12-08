@@ -15,9 +15,9 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.junit.Test;
 
-public class MariaChatTest {
+public class NeoChatTest {
     @Test public void suggestionsAndTypedMessagesAppendToTheSameThread() {
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             screen.onActivity(activity -> {
                 activity.findViewById(R.id.help).performClick();
                 LinearLayout messages = activity.findViewById(R.id.chat_messages);
@@ -56,7 +56,7 @@ public class MariaChatTest {
     @Test public void keyboardSendDraftAndConversationSurviveHomeAndRecreation() {
         String question = "What can I ask?";
         String draft = "My next question";
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             screen.onActivity(activity -> {
                 activity.findViewById(R.id.help).performClick();
                 EditText input = activity.findViewById(R.id.chat_input);
@@ -80,7 +80,7 @@ public class MariaChatTest {
     }
 
     @Test public void savedStateKeepsWholeRecentExchangesAndTheirOriginalAnswers() {
-        MariaChat.Conversation thread = new MariaChat.Conversation(null);
+        NeoChat.Conversation thread = new NeoChat.Conversation(null);
         thread.messages.add("Old question");
         thread.messages.add(new String(new char[40_000]));
         thread.messages.add("Last score?");
@@ -88,7 +88,7 @@ public class MariaChatTest {
         thread.draft = "Which questions";
         thread.suggestionsOpen = false;
         Bundle saved = thread.savedState();
-        MariaChat.Conversation restored = new MariaChat.Conversation(saved);
+        NeoChat.Conversation restored = new NeoChat.Conversation(saved);
         assertEquals(thread.messages.subList(2, 4), restored.messages);
         assertEquals(thread.draft, restored.draft);
         assertFalse(restored.suggestionsOpen);
@@ -96,7 +96,7 @@ public class MariaChatTest {
     }
 
     @Test public void aShorterViewportFollowsTheLatestReplyUnlessReadingEarlierMessages() {
-        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+        try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             screen.onActivity(activity -> {
                 activity.findViewById(R.id.help).performClick();
                 EditText input = activity.findViewById(R.id.chat_input);

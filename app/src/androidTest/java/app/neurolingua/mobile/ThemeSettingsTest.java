@@ -30,7 +30,7 @@ public class ThemeSettingsTest {
         String previous = prefs.getString("color_theme", null);
         ColorTheme choice = ColorTheme.selected(app) == ColorTheme.OCEAN ? ColorTheme.ROSE : ColorTheme.OCEAN;
         try {
-            try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
                 screen.onActivity(activity -> {
                     activity.findViewById(R.id.settings).performClick();
                     activity.findViewById(choice.optionId).performClick();
@@ -40,7 +40,7 @@ public class ThemeSettingsTest {
                 screen.recreate();
                 screen.onActivity(activity -> assertSelected(activity, choice));
             }
-            try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
                 screen.onActivity(activity -> {
                     int expected = ThemeColors.get(new ContextThemeWrapper(activity, choice.style), R.attr.paletteSurface);
                     ViewGroup content = activity.findViewById(android.R.id.content);

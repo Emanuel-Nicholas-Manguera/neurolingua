@@ -1,3 +1,32 @@
 <resources>
     <item type="id" name="theme_custom"/>
+    <item type="id" name="main_nav_home"/>
+    <item type="id" name="main_nav_chats"/>
+    <item type="id" name="main_nav_people"/>
+    <item type="id" name="main_nav_notifications"/>
+    <item type="id" name="main_nav_menu"/>
+    <item type="id" name="share_caregiver_access"/>
+    <item type="id" name="share_doctor_access"/>
+    <item type="id" name="open_group_chat"/>
+    <item type="id" name="permission_view_data"/>
+    <item type="id" name="permission_manage_medications"/>
+    <item type="id" name="permission_complete_assessments"/>
+    <item type="id" name="permission_review_assessments"/>
+    <item type="id" name="account_current_password"/>
+    <item type="id" name="account_new_email"/>
+    <item type="id" name="account_new_password"/>
+    <item type="id" name="account_confirm_password"/>
+    <item type="id" name="menu_home_button"/>
+    <item type="id" name="menu_medications_button"/>
+    <item type="id" name="menu_calendar_button"/>
+    <item type="id" name="menu_history_button"/>
+    <item type="id" name="menu_export_button"/>
+    <item type="id" name="menu_change_email_button"/>
+    <item type="id" name="menu_change_password_button"/>
+    <item type="id" name="menu_appearance_button"/>
+    <item type="id" name="start_shared_assessment"/>
+    <item type="id" name="review_shared_assessment"/>
+    <item type="id" name="people_apply_all_button"/>
+    <item type="id" name="manage_caregiver_permissions"/>
+    <item type="id" name="manage_doctor_permissions"/>
 </resources>

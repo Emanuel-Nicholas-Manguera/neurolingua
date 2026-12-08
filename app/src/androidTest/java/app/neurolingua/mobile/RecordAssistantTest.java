@@ -8,9 +8,13 @@ import java.util.Arrays;
 
 public class RecordAssistantTest {
     private final Assessment record = new Assessment(9, LocalDate.of(2026, 11, 24), AssessmentStore.SCORED,
-            Arrays.asList(new Assessment.Item(0, "What day is it?", "Tuesday", "Tuesday", "typed", true, 1),
-                    new Assessment.Item(1, "What month is it?", "November", "December", "typed", true, 0),
-                    new Assessment.Item(2, "What year is it?", "2026", "2026", "typed", true, 1)));
+            Arrays.asList(
+                    new Assessment.Item(0, "Time orientation", AssessmentProtocol.SPOKEN,
+                            "What day is it?", "Tuesday", "Tuesday", "typed", true, 1, 1),
+                    new Assessment.Item(1, "Time orientation", AssessmentProtocol.SPOKEN,
+                            "What month is it?", "November", "December", "typed", true, 1, 0),
+                    new Assessment.Item(2, "Time orientation", AssessmentProtocol.SPOKEN,
+                            "What year is it?", "2026", "2026", "typed", true, 1, 1)));
 
     @Test public void answersComeFromTheFinalizedItemMarks() {
         assertTrue(RecordAssistant.reply("What score did I get from the last test?", record, false).contains("2 out of 3"));

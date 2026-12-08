@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2eafa">
+  <title>Neurolingua · Local preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --surface: #f2eafa;
+      --text: #2e2042;
+      --muted: #61536f;
+      --accent: #684299;
+      --on-accent: #f8f0ff;
+      --variant: #e6d9f4;
+      --outline: #ad98c2;
+      --hero-start: #513077;
+      --hero-end: #704998;
+      --hero-text: #f8f0ff;
+      --shadow: 36 25 53;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: #252132;
+      background:
+        radial-gradient(ellipse at 16% 12%, #f5efff 0, transparent 34rem),
+        radial-gradient(ellipse at 88% 84%, #e4eef0 0, transparent 38rem),
+        #eeedf2;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+
+    .studio {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(320px, 430px);
+      align-items: center;
+      gap: clamp(24px, 7vw, 110px);
+      width: min(1160px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 48px 32px;
+    }
+
+    .intro { max-width: 540px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      color: #684299;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #684299;
+      content: "";
+    }
+    h1 {
+      max-width: 500px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 6vw, 70px);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: .99;
+    }
+    .intro-copy {
+      max-width: 430px;
+      margin: 22px 0 0;
+      color: #656172;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    .preview-note {
+      display: flex;
+      gap: 12px;
+      max-width: 430px;
+      margin-top: 30px;
+      padding: 15px 16px;
+      border: 1px solid #d5cedf;
+      border-radius: 14px;
+      background: rgb(255 255 255 / 54%);
+      color: #5b5668;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .preview-note strong { color: #352b45; }
+    .reset-button {
+      margin-top: 24px;
+      padding: 10px 14px;
+      border: 1px solid #c9c1d4;
+      border-radius: 10px;
+      background: transparent;
+      color: #4e465c;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .reset-button:hover { background: rgb(255 255 255 / 60%); }
+
+    .device {
+      position: relative;
+      width: min(100%, 410px);
+      height: min(850px, calc(100vh - 96px));
+      min-height: 620px;
+      justify-self: center;
+      padding: 11px;
+      overflow: hidden;
+      border: 1px solid #bbb6c7;
+      border-radius: 44px;
+      background: linear-gradient(145deg, #34313c, #111116 62%);
+      box-shadow: 0 36px 80px rgb(34 26 45 / 24%), 0 8px 20px rgb(34 26 45 / 12%);
+    }
+    .device::before {
+      position: absolute;
+      z-index: 3;
+      top: 17px;
+      left: 50%;
+      width: 82px;
+      height: 17px;
+      border-radius: 0 0 13px 13px;
+      background: #111116;
+      content: "";
+      transform: translateX(-50%);
+    }
+    .phone-screen {
+      display: flex;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      flex-direction: column;
+      border-radius: 34px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .statusbar {
+      display: flex;
+      height: 43px;
+      flex: 0 0 43px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 20px 0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status-icons { letter-spacing: .12em; }
+    #app {
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      scrollbar-color: var(--outline) transparent;
+      scrollbar-width: thin;
+    }
+    .system-nav {
+      display: grid;
+      height: 27px;
+      flex: 0 0 27px;
+      place-items: center;
+    }
+    .system-nav span {
+      width: 108px;
+      height: 4px;
+      border-radius: 9px;
+      background: var(--text);
+      opacity: .76;
+    }
+
+    .page { min-height: 100%; padding: 10px 23px 24px; }
+    .topbar { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -.035em;
+    }
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      color: var(--accent);
+      font-size: 25px;
+      line-height: 1;
+      transform: rotate(-90deg);
+    }
+    .icon-button, .back-button {
+      display: grid;
+      width: 45px;
+      height: 45px;
+      flex: 0 0 45px;
+      place-items: center;
+      border: 1px solid var(--outline);
+      border-radius: 15px;
+      background: transparent;
+      color: var(--text);
+      font-size: 21px;
+    }
+    .back-button { width: 43px; flex-basis: 43px; border-radius: 14px; }
+    .kicker {
+      margin: 24px 0 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 39px;
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+    h3 { margin: 0; font-size: 16px; }
+    p { line-height: 1.5; }
+    .hero {
+      position: relative;
+      margin-top: 22px;
+      overflow: hidden;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+      color: var(--hero-text);
+    }
+    .hero::after {
+      position: absolute;
+      top: -34px;
+      right: -36px;
+      width: 145px;
+      height: 145px;
+      border: 1px solid rgb(255 255 255 / 35%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 8px rgb(255 255 255 / 7%), 0 0 0 18px rgb(255 255 255 / 6%),
+        0 0 0 29px rgb(255 255 255 / 5%), 0 0 0 42px rgb(255 255 255 / 4%);
+      content: "";
+    }
+    .hero-content { position: relative; z-index: 1; padding: 20px; }
+    .hero-title {
+      max-width: 215px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 31px;
+      font-weight: 500;
+      line-height: 1.05;
+    }
+    .hero-copy { max-width: 240px; margin: 10px 0 0; font-size: 13px; line-height: 1.45; }
+    .hero-meta { margin: 12px 0 0; font-size: 11px; opacity: .8; }
+    .button {
+      display: inline-flex;
+      min-height: 47px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 17px;
+      border: 1px solid var(--outline);
+      border-radius: 13px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(0); }
+    .button.primary {
+      border-color: transparent;
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .button.cream {
+      width: 100%;
+      margin-top: 17px;
+      border: 0;
+      background: var(--hero-text);
+      color: var(--hero-start);
+      text-align: left;
+    }
+    .button.full { width: 100%; }
+    .button.small { min-height: 38px; padding: 0 12px; border-radius: 11px; font-size: 12px; }
+    .section-divider { height: 1px; margin: 27px 0 18px; background: var(--outline); opacity: .65; }
+    .section-title { margin: 0; font-size: 15px; font-weight: 750; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .last-result, .record-row, .pending-card, .answer-card, .reference-card {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--outline);
+      border-radius: 15px;
+      background: color-mix(in srgb, var(--surface) 72%, var(--variant));
+    }
+    .record-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+    .record-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--variant);
+      color: var(--accent);
+      font-size: 21px;
+    }
+    .record-name { min-width: 0; flex: 1; font-size: 13px; font-weight: 700; }
+    .record-date { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .score { color: var(--accent); font-family: Georgia, "Times New Roman", serif; font-size: 25px; }
+    .pending-card strong { display: block; font-size: 13px; }
+    .pending-card .button { margin-top: 10px; }
+    .help-fab {
+      position: sticky;
+      display: grid;
+      width: 54px;
+      height: 54px;
+      margin: 14px 0 0 auto;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 23px;
+      box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
+    }
+    .screen-heading { display: flex; align-items: center; gap: 12px; }
+    .screen-heading strong { font-size: 15px; }
+    .progress-head { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+    .progress-head .kicker { margin: 0; }
+    .progress-count { color: var(--muted); font-size: 12px; }
+    .progress-track { display: flex; gap: 5px; margin-top: 9px; }
+    .progress-track span { height: 4px; flex: 1; border-radius: 6px; background: var(--outline); }
+    .progress-track span.done { background: var(--accent); }
+    .question {
+      min-height: 104px;
+      display: grid;
+      place-items: center;
+      margin: 20px 0 5px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      letter-spacing: -.035em;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .spiral {
+      position: relative;
+      display: grid;
+      width: 164px;
+      height: 164px;
+      margin: 2px auto 16px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(from 25deg, var(--accent), var(--variant), var(--accent), var(--surface), var(--accent));
+      filter: drop-shadow(0 8px 12px rgb(var(--shadow) / 12%));
+      animation: turn 26s linear infinite;
+    }
+    .spiral::before, .spiral::after {
+      position: absolute;
+      width: 116px;
+      height: 116px;
+      border: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
+      border-left-color: transparent;
+      border-radius: 50%;
+      content: "";
+    }
+    .spiral::after {
+      width: 70px;
+      height: 70px;
+      border-width: 5px;
+      border-right-color: transparent;
+      transform: rotate(38deg);
+    }
+    .spiral-core { width: 19px; height: 19px; border-radius: 50%; background: var(--accent); }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spiral { animation: none; } }
+    .status-title { margin: 0; font-size: 16px; text-align: center; }
+    .status-copy { margin: 5px 0 14px; color: var(--muted); font-size: 12px; text-align: center; }
+    .answer-input, .chat-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid var(--outline);
+      border-radius: 13px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .answer-input:focus, .chat-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .answer-card { margin: 0 0 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .answer-card p { margin: 0; font-size: 14px; }
+    .button-row { display: flex; gap: 9px; }
+    .button-row .button { flex: 1; }
+    .complete-mark {
+      display: grid;
+      width: 66px;
+      height: 66px;
+      margin: 54px auto 22px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--variant);
+      color: var(--accent);
+      font-size: 31px;
+    }
+    .complete-copy { color: var(--muted); font-size: 14px; text-align: center; }
+    .complete .button { margin-top: 22px; }
+    .review-intro { margin: 8px 0 16px; }
+    .review-item {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--outline);
+      border-radius: 15px;
+      background: color-mix(in srgb, var(--surface) 78%, var(--variant));
+    }
+    .review-number { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .review-question { margin-top: 5px; font-family: Georgia, "Times New Roman", serif; font-size: 18px; }
+    .review-answer, .review-reference { margin: 9px 0 0; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .review-answer strong, .review-reference strong { display: block; margin-bottom: 2px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .mark-row { display: flex; gap: 8px; margin-top: 12px; }
+    .mark-row .button { min-height: 36px; flex: 1; padding: 0 8px; font-size: 11px; }
+    .button.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .result-hero {
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 20px;
+      background: linear-gradient(140deg, var(--hero-start), var(--hero-end));
+      color: var(--hero-text);
+      text-align: center;
+    }
+    .result-score { margin-top: 8px; font-family: Georgia, "Times New Roman", serif; font-size: 52px; line-height: 1; }
+    .settings-group { margin-top: 21px; }
+    .settings-group > .muted { margin: 6px 0 12px; }
+    .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .choice {
+      min-height: 39px;
+      padding: 6px;
+      border: 1px solid var(--outline);
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .choice[aria-pressed="true"] { border-color: var(--accent); background: var(--variant); }
+    .theme-list { display: grid; gap: 7px; }
+    .theme-choice {
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border: 1px solid var(--outline);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      text-align: left;
+    }
+    .theme-choice[aria-pressed="true"] { border-color: var(--accent); background: var(--variant); }
+    .swatch { width: 19px; height: 19px; flex: 0 0 19px; border-radius: 50%; background: var(--swatch); }
+    .custom-color { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .custom-color input { width: 42px; height: 32px; padding: 2px; border: 1px solid var(--outline); border-radius: 8px; background: var(--surface); }
+    .chat-welcome { padding: 36px 8px 20px; text-align: center; }
+    .chat-mark { display: grid; width: 62px; height: 62px; margin: 0 auto 15px; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 27px; }
+    .chat-welcome h2 { font-size: 31px; }
+    .chat-welcome p { margin: 7px 0 0; }
+    .suggestions { display: grid; gap: 7px; margin: 14px 0; }
+    .suggestions .button { justify-content: flex-start; min-height: 42px; font-size: 12px; text-align: left; }
+    .chat-messages { display: grid; gap: 10px; padding: 12px 0; }
+    .bubble { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .bubble.you { justify-self: end; border-bottom-right-radius: 4px; background: var(--accent); color: var(--on-accent); }
+    .bubble.neo { justify-self: start; border-bottom-left-radius: 4px; background: var(--variant); }
+    .chat-form { display: flex; gap: 8px; margin: 16px 0 0; }
+    .chat-form .chat-input { flex: 1; min-width: 0; }
+    .chat-form .button { min-width: 48px; padding: 0 12px; }
+    .subtle { color: var(--muted); font-size: 11px; }
+
+    @media (max-width: 760px) {
+      body { background: #17151c; }
+      .studio { display: block; min-height: 100vh; padding: 0; }
+      .intro { display: none; }
+      .device {
+        width: min(100vw, 430px);
+        height: 100dvh;
+        min-height: 560px;
+        margin: 0 auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: var(--surface);
+      }
+      .device::before { display: none; }
+      .phone-screen { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="studio">
+    <section class="intro" aria-label="Preview information">
+      <p class="eyebrow">Neurolingua · local preview</p>
+      <h1>A phone-sized playground.</h1>
+      <p class="intro-copy">Explore the app flow in your browser. Try an assessment, review answers, change the palette, or chat with a simulated Neo.</p>
+      <div class="preview-note">
+        <span aria-hidden="true">ⓘ</span>
+        <div><strong>UI simulation only.</strong> Preview data stays in this browser and does not sync with the Android app or provide a real assessment.</div>
+      </div>
+      <button class="reset-button" id="reset-preview" type="button">Reset preview data</button>
+    </section>
+
+    <section class="device" aria-label="Neurolingua phone preview">
+      <div class="phone-screen">
+        <div class="statusbar"><span id="clock">9:41</span><span class="status-icons" aria-label="Signal, Wi-Fi, battery">● ◔ ▰</span></div>
+        <main id="app" aria-live="polite"></main>
+        <div class="system-nav" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const storageKey = "neurolingua-local-preview-v1";
+    const questions = [
+      "What day of the week is it?",
+      "What month is it?",
+      "What year is it?"
+    ];
+    const themes = {
+      violet: { name: "Violet", surface: "#F2EAFA", text: "#2E2042", muted: "#61536F", accent: "#684299", onAccent: "#F8F0FF", variant: "#E6D9F4", outline: "#AD98C2", heroStart: "#513077", heroEnd: "#704998" },
+      ocean: { name: "Ocean", surface: "#E6F3F5", text: "#17323E", muted: "#486471", accent: "#185E74", onAccent: "#EDFCFF", variant: "#D1E8EC", outline: "#8DAEBB", heroStart: "#153F57", heroEnd: "#27687A" },
+      rose: { name: "Rose", surface: "#FAEAF0", text: "#452331", muted: "#745162", accent: "#8E3C60", onAccent: "#FFF2F5", variant: "#F3D8E3", outline: "#BD94A4", heroStart: "#663048", heroEnd: "#8D4B65" },
+      forest: { name: "Forest", surface: "#E9F3E7", text: "#203522", muted: "#50654E", accent: "#366541", onAccent: "#F1F9EC", variant: "#D8E9D5", outline: "#94AE94", heroStart: "#21472D", heroEnd: "#44704A" },
+      amber: { name: "Amber", surface: "#FBF0DB", text: "#3F2E19", muted: "#705B3B", accent: "#855615", onAccent: "#FFF6E5", variant: "#F4E2BD", outline: "#BBA17B", heroStart: "#634018", heroEnd: "#895C27" },
+      slate: { name: "Slate", surface: "#EBEEF2", text: "#2C3643", muted: "#526172", accent: "#4C5D76", onAccent: "#F4F7FA", variant: "#DCE2E9", outline: "#9FACBA", heroStart: "#394858", heroEnd: "#566477" }
+    };
+    const freshState = () => ({
+      page: "home",
+      appearance: "system",
+      theme: "violet",
+      customColor: "#684299",
+      active: null,
+      records: [],
+      recordId: null,
+      showSuggestions: true,
+      messages: []
+    });
+
+    function loadState() {
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) return freshState();
+      try {
+        const value = JSON.parse(saved);
+        if (value && Array.isArray(value.records) && Array.isArray(value.messages)) {
+          return { ...freshState(), ...value };
+        }
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Preview data was unreadable; starting with a fresh preview.");
+      }
+      return freshState();
+    }
+
+    let state = loadState();
+    const app = document.getElementById("app");
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    })[char]);
+    const currentRecord = id => state.records.find(record => record.id === id);
+    const lastScored = () => state.records.find(record => record.status === "scored");
+    const pendingRecord = () => state.records.find(record => record.status === "pending");
+    const dayLabel = value => new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value + "T12:00:00"));
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function applyPalette() {
+      const root = document.documentElement;
+      const dark = state.appearance === "dark"
+        || (state.appearance === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const base = themes[state.theme] || themes.violet;
+      const custom = state.theme === "custom" && /^#[\da-f]{6}$/i.test(state.customColor);
+      const colors = dark ? {
+        surface: "#1C1725", text: "#F7F1FF", muted: "#C2B5CE", accent: "#B79AE0",
+        onAccent: "#271A38", variant: "#332942", outline: "#655874", heroStart: "#38264D", heroEnd: "#593D78"
+      } : base;
+      const values = {
+        "--surface": colors.surface,
+        "--text": colors.text,
+        "--muted": colors.muted,
+        "--accent": custom ? state.customColor : colors.accent,
+        "--on-accent": colors.onAccent,
+        "--variant": colors.variant,
+        "--outline": colors.outline,
+        "--hero-start": colors.heroStart,
+        "--hero-end": colors.heroEnd,
+        "--hero-text": colors.onAccent
+      };
+      for (const [name, value] of Object.entries(values)) root.style.setProperty(name, value);
+      root.style.colorScheme = dark ? "dark" : "light";
+    }
+
+    function shell(content) {
+      return `<section class="page">${content}</section>`;
+    }
+
+    function brand() {
+      return `<div class="brand"><span class="brand-mark" aria-hidden="true">∿</span><span>Neurolingua</span></div>`;
+    }
+
+    function renderHome() {
+      const pending = pendingRecord();
+      const scored = lastScored();
+      const startLabel = state.active ? "Resume test" : "Start Test";
+      const lastTest = scored
+        ? `<button class="record-row full" data-action="open-record" data-id="${escapeHtml(scored.id)}" type="button">
+            <span class="record-icon" aria-hidden="true">▤</span>
+            <span class="record-name">Guided assessment<span class="record-date">${escapeHtml(dayLabel(scored.date))}</span></span>
+            <span class="score">${scored.score}/3</span>
+          </button>`
+        : `<p class="muted">Your result will appear here after your first scored test.</p>`;
+      return shell(`
+        <header class="topbar">${brand()}<button class="icon-button" data-action="settings" type="button" aria-label="Settings">⚙</button></header>
+        <p class="kicker">Home</p>
+        <h2>Your check-in</h2>
+        <article class="hero">
+          <div class="hero-content">
+            <h3 class="hero-title">Guided assessment</h3>
+            <p class="hero-copy">Read each question and enter your answer in your own words.</p>
+            <p class="hero-meta">3 questions · Orientation</p>
+            <button class="button cream" data-action="start" type="button">${startLabel}<span aria-hidden="true">→</span></button>
+          </div>
+        </article>
+        <div class="section-divider"></div>
+        <h3 class="section-title">Last scored test</h3>
+        ${lastTest}
+        ${pending ? `<div class="pending-card"><strong>Completed test · Awaiting a score</strong><span class="muted">${escapeHtml(dayLabel(pending.date))}</span><button class="button full" data-action="review" data-id="${escapeHtml(pending.id)}" type="button">Review answers</button></div>` : ""}
+        <button class="help-fab" data-action="neo" type="button" aria-label="Ask Neo">♧</button>
+      `);
+    }
+
+    function renderAssessment() {
+      const test = state.active;
+      const index = Math.min(test.current, questions.length - 1);
+      const answer = test.answers[index] || "";
+      const progress = questions.map((_, i) => `<span class="${i <= index ? "done" : ""}"></span>`).join("");
+      const answerControls = test.draftReviewed
+        ? `<div class="answer-card"><p>${escapeHtml(answer)}</p></div>
+           <div class="button-row">
+             <button class="button" data-action="edit-answer" type="button">Edit answer</button>
+             <button class="button primary" data-action="advance" type="button">${index === questions.length - 1 ? "Finish test" : "Next question"}</button>
+           </div>`
+        : `<input class="answer-input" id="answer-input" maxlength="300" autocomplete="off" placeholder="Your answer" value="${escapeHtml(answer)}" aria-label="Your answer">
+           <button class="button primary full" data-action="review-answer" type="button" style="margin-top:10px">Review answer</button>`;
+      return shell(`
+        <div class="screen-heading"><button class="back-button" data-action="home" type="button" aria-label="Back to Home">←</button><strong>Guided assessment</strong></div>
+        <div class="progress-head"><p class="kicker">Orientation</p><span class="progress-count">Question ${index + 1} of ${questions.length}</span></div>
+        <div class="progress-track" aria-label="Question ${index + 1} of ${questions.length}">${progress}</div>
+        <div class="question">${questions[index]}</div>
+        <div class="spiral" aria-hidden="true"><span class="spiral-core"></span></div>
+        <p class="status-title">${test.draftReviewed ? "Answer captured" : "Your turn"}</p>
+        <p class="status-copy">${test.draftReviewed ? "Check your answer before continuing." : "Enter your answer when you’re ready."}</p>
+        ${answerControls}
+      `);
+    }
+
+    function renderComplete() {
+      return shell(`
+        <header class="topbar">${brand()}</header>
+        <div class="complete-mark" aria-hidden="true">✓</div>
+        <p class="kicker">Guided assessment</p>
+        <h2>Test complete</h2>
+        <p class="complete-copy">Your three answers have been saved in this browser preview. The test is awaiting a score.</p>
+        <button class="button primary full" data-action="home" type="button">Back to Home</button>
+      `);
+    }
+
+    function renderReview() {
+      const record = currentRecord(state.recordId);
+      if (!record) return renderHome();
+      const items = questions.map((prompt, index) => {
+        const mark = record.marks[index];
+        return `<article class="review-item">
+          <span class="review-number">Question ${index + 1}</span>
+          <div class="review-question">${prompt}</div>
+          <p class="review-answer"><strong>Your answer</strong>${escapeHtml(record.answers[index])}</p>
+          <p class="review-reference"><strong>Reference for ${escapeHtml(dayLabel(record.date))}</strong>${escapeHtml(record.references[index])}</p>
+          <div class="mark-row">
+            <button class="button ${mark === 1 ? "selected" : ""}" data-action="mark" data-index="${index}" data-value="1" type="button" aria-pressed="${mark === 1}">Correct</button>
+            <button class="button ${mark === 0 ? "selected" : ""}" data-action="mark" data-index="${index}" data-value="0" type="button" aria-pressed="${mark === 0}">Not yet</button>
+          </div>
+        </article>`;
+      }).join("");
+      const ready = record.marks.every(mark => mark === 0 || mark === 1);
+      return shell(`
+        <div class="screen-heading"><button class="back-button" data-action="home" type="button" aria-label="Back to Home">←</button><strong>Review answers</strong></div>
+        <p class="kicker">Guided assessment</p>
+        <h2>Mark each answer</h2>
+        <p class="muted review-intro">Use the reference for the day this test began.</p>
+        ${items}
+        <button class="button primary full" data-action="save-score" type="button" ${ready ? "" : "disabled"} style="margin-top:14px">Save score</button>
+      `);
+    }
+
+    function renderRecord() {
+      const record = currentRecord(state.recordId) || lastScored();
+      if (!record) return renderHome();
+      const items = questions.map((prompt, index) => `<article class="review-item">
+        <span class="review-number">Question ${index + 1} · ${record.marks[index] === 1 ? "Correct" : "Not yet"}</span>
+        <div class="review-question">${prompt}</div>
+        <p class="review-answer"><strong>Your answer</strong>${escapeHtml(record.answers[index])}</p>
+        <p class="review-reference"><strong>Reference</strong>${escapeHtml(record.references[index])}</p>
+      </article>`).join("");
+      return shell(`
+        <div class="screen-heading"><button class="back-button" data-action="home" type="button" aria-label="Back to Home">←</button><strong>Test record</strong></div>
+        <div class="result-hero"><span>${escapeHtml(dayLabel(record.date))}</span><div class="result-score">${record.score}/3</div><span>practice score</span></div>
+        ${items}
+        <button class="button primary full" data-action="neo" type="button" style="margin-top:14px">Ask Neo about this test</button>
+      `);
+    }
+
+    function renderSettings() {
+      const modes = [["system", "Follow system"], ["light", "Light"], ["dark", "Dark"]]
+        .map(([value, label]) => `<button class="choice" data-action="appearance" data-value="${value}" type="button" aria-pressed="${state.appearance === value}">${label}</button>`).join("");
+      const options = Object.entries(themes).map(([key, palette]) =>
+        `<button class="theme-choice" data-action="theme" data-value="${key}" type="button" aria-pressed="${state.theme === key}">
+          <span class="swatch" style="--swatch:${palette.accent}"></span>${palette.name}
+        </button>`).join("");
+      return shell(`
+        <div class="screen-heading"><button class="back-button" data-action="home" type="button" aria-label="Back to Home">←</button><strong>Settings</strong></div>
+        <section class="settings-group">
+          <h3>Appearance</h3>
+          <p class="muted">Choose how the preview looks.</p>
+          <div class="choice-grid">${modes}</div>
+        </section>
+        <section class="settings-group">
+          <h3>Color theme</h3>
+          <p class="muted">Choose a palette for the app and Neo’s spiral.</p>
+          <div class="spiral" aria-hidden="true" style="width:118px;height:118px;margin:12px auto"></div>
+          <div class="theme-list">${options}</div>
+          <label class="custom-color" for="custom-color">Custom color <input id="custom-color" type="color" value="${escapeHtml(state.customColor)}" aria-label="Custom accent color"></label>
+        </section>
+      `);
+    }
+
+    function neoReply(question) {
+      const scored = lastScored();
+      if (!scored) {
+        return pendingRecord()
+          ? "Your newest test is still waiting for review, so there isn’t a scored result yet."
+          : "Complete an assessment and review its answers first. Then I can help with your score and missed questions.";
+      }
+      const query = question.toLowerCase();
+      if (query.includes("score")) return `Your last score was ${scored.score} out of 3.`;
+      if (query.includes("miss") || query.includes("wrong")) {
+        const missed = questions.filter((_, index) => scored.marks[index] === 0);
+        return missed.length ? `You marked these as not yet: ${missed.join(" ")}` : "You marked all three answers correct on your last scored test.";
+      }
+      if (query.includes("count") || query.includes("how many")) {
+        const count = scored.marks.filter(mark => mark === 0).length;
+        return `You marked ${count} ${count === 1 ? "answer" : "answers"} as not yet.`;
+      }
+      return "I can help with your last score, which questions you missed, or how many answers were marked not yet.";
+    }
+
+    function renderNeo() {
+      const suggestions = state.showSuggestions
+        ? `<div class="suggestions">
+            <button class="button" data-action="ask" data-question="What was my last score?" type="button">What was my last score?</button>
+            <button class="button" data-action="ask" data-question="Which questions did I miss?" type="button">Which questions did I miss?</button>
+            <button class="button" data-action="ask" data-question="How many answers were wrong?" type="button">How many answers were wrong?</button>
+          </div>` : "";
+      const messages = state.messages.map(message =>
+        `<div class="bubble ${message.from === "you" ? "you" : "neo"}">${escapeHtml(message.text)}</div>`).join("");
+      const welcome = state.messages.length ? "" : `<div class="chat-welcome"><div class="chat-mark" aria-hidden="true">♧</div><h2>Hi, I’m Neo.</h2><p class="muted">Ask me about your last scored test.</p></div>`;
+      return shell(`
+        <div class="screen-heading"><button class="back-button" data-action="home" type="button" aria-label="Back to Home">←</button><strong>Ask Neo</strong></div>
+        ${welcome}
+        ${state.messages.length ? `<div class="chat-messages">${messages}</div>` : ""}
+        <button class="button full" data-action="toggle-suggestions" type="button" style="margin-top:12px">${state.showSuggestions ? "Hide suggested questions" : "Show suggested questions"}　⌄</button>
+        ${suggestions}
+        <form class="chat-form" id="chat-form">
+          <input class="chat-input" id="chat-input" maxlength="300" autocomplete="off" placeholder="Message Neo…" aria-label="Message Neo">
+          <button class="button primary" type="submit" aria-label="Send message">➤</button>
+        </form>
+        <p class="subtle">Local preview replies are simulated.</p>
+      `);
+    }
+
+    function render() {
+      applyPalette();
+      const pages = {
+        home: renderHome,
+        assessment: renderAssessment,
+        complete: renderComplete,
+        review: renderReview,
+        record: renderRecord,
+        settings: renderSettings,
+        neo: renderNeo
+      };
+      app.innerHTML = (pages[state.page] || renderHome)();
+      save();
+    }
+
+    function startAssessment() {
+      if (!state.active) {
+        const today = new Date();
+        const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        state.active = {
+          id: String(Date.now()),
+          date,
+          status: "active",
+          current: 0,
+          draftReviewed: false,
+          answers: ["", "", ""],
+          references: [
+            new Intl.DateTimeFormat("en", { weekday: "long" }).format(today),
+            new Intl.DateTimeFormat("en", { month: "long" }).format(today),
+            String(today.getFullYear())
+          ],
+          marks: [null, null, null]
+        };
+      }
+      state.page = "assessment";
+    }
+
+    function sendMessage(text) {
+      const question = text.trim();
+      if (!question) return;
+      state.messages.push({ from: "you", text: question });
+      state.messages.push({ from: "neo", text: neoReply(question) });
+      state.showSuggestions = false;
+      save();
+      render();
+      app.scrollTop = app.scrollHeight;
+    }
+
+    app.addEventListener("input", event => {
+      if (event.target.id === "answer-input" && state.active) {
+        state.active.answers[state.active.current] = event.target.value;
+        save();
+      }
+      if (event.target.id === "custom-color") {
+        state.customColor = event.target.value.toUpperCase();
+        state.theme = "custom";
+        applyPalette();
+        save();
+      }
+    });
+
+    app.addEventListener("submit", event => {
+      if (event.target.id !== "chat-form") return;
+      event.preventDefault();
+      sendMessage(document.getElementById("chat-input").value);
+    });
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const action = button.dataset.action;
+      if (action === "start") startAssessment();
+      if (action === "home") state.page = "home";
+      if (action === "settings") state.page = "settings";
+      if (action === "neo") state.page = "neo";
+      if (action === "review") {
+        state.recordId = button.dataset.id;
+        state.page = "review";
+      }
+      if (action === "open-record") {
+        state.recordId = button.dataset.id;
+        state.page = "record";
+      }
+      if (action === "review-answer" && state.active) {
+        const answer = state.active.answers[state.active.current].trim();
+        if (!answer) {
+          document.getElementById("answer-input").focus();
+          return;
+        }
+        state.active.answers[state.active.current] = answer;
+        state.active.draftReviewed = true;
+      }
+      if (action === "edit-answer" && state.active) state.active.draftReviewed = false;
+      if (action === "advance" && state.active && state.active.draftReviewed) {
+        state.active.current += 1;
+        state.active.draftReviewed = false;
+        if (state.active.current === questions.length) {
+          state.active.status = "pending";
+          state.records.unshift(state.active);
+          state.active = null;
+          state.page = "complete";
+        }
+      }
+      if (action === "mark") {
+        const record = currentRecord(state.recordId);
+        if (record && record.status === "pending") record.marks[Number(button.dataset.index)] = Number(button.dataset.value);
+      }
+      if (action === "save-score") {
+        const record = currentRecord(state.recordId);
+        if (record && record.marks.every(mark => mark === 0 || mark === 1)) {
+          record.score = record.marks.reduce((sum, mark) => sum + mark, 0);
+          record.status = "scored";
+          state.page = "record";
+        }
+      }
+      if (action === "appearance") state.appearance = button.dataset.value;
+      if (action === "theme") state.theme = button.dataset.value;
+      if (action === "toggle-suggestions") state.showSuggestions = !state.showSuggestions;
+      if (action === "ask") {
+        sendMessage(button.dataset.question);
+        return;
+      }
+      render();
+    });
+
+    document.getElementById("reset-preview").addEventListener("click", () => {
+      if (!window.confirm("Clear this browser preview’s saved answers, scores, and settings?")) return;
+      localStorage.removeItem(storageKey);
+      state = freshState();
+      render();
+    });
+
+    const clock = document.getElementById("clock");
+    const updateClock = () => {
+      clock.textContent = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date());
+    };
+    updateClock();
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (state.appearance === "system") render();
+    });
+    render();
+  </script>
+</body>
+</html>
