@@ -46,6 +46,7 @@ final class PentagonDrawingView extends View {
         float y = event.getY();
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             if (y < drawingTop) return false;
+            getParent().requestDisallowInterceptTouchEvent(true);
             active = new Stroke();
             active.points.add(new float[]{x, y});
             strokes.add(active);
@@ -54,7 +55,12 @@ final class PentagonDrawingView extends View {
         } else if (event.getActionMasked() == MotionEvent.ACTION_UP && active != null) {
             active.points.add(new float[]{x, y});
             active = null;
+            getParent().requestDisallowInterceptTouchEvent(false);
             performClick();
+        } else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL && active != null) {
+            strokes.remove(active);
+            active = null;
+            getParent().requestDisallowInterceptTouchEvent(false);
         }
         invalidate();
         return true;
@@ -65,13 +71,16 @@ final class PentagonDrawingView extends View {
         float referenceHeight = dp(128);
         drawingTop = referenceHeight;
 
+        paint.setStyle(Paint.Style.FILL);
         paint.setColor(Color.rgb(238, 234, 245));
         canvas.drawRect(0, 0, getWidth(), referenceHeight, paint);
         paint.setColor(Color.rgb(48, 36, 63));
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(dp(3));
-        drawPentagon(canvas, getWidth() * .34f, referenceHeight * .58f, dp(42));
-        drawPentagon(canvas, getWidth() * .58f, referenceHeight * .58f, dp(42));
+        float radius = Math.min(dp(42), getWidth() / 4f);
+        float centerX = getWidth() / 2f;
+        drawPentagon(canvas, centerX - radius * .55f, referenceHeight * .58f, radius);
+        drawPentagon(canvas, centerX + radius * .55f, referenceHeight * .58f, radius);
 
         paint.setStyle(Paint.Style.FILL);
         paint.setTextSize(dp(14));

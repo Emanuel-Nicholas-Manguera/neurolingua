@@ -79,7 +79,7 @@ final class SelfAdministeredLocationDialog {
                 .setMessage("Confirm these details before your self-administered assessment. They are used only as local scoring references.")
                 .setView(scroll)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Confirm Location & Start", null)
+                .setPositiveButton("Start assessment", null)
                 .create();
     }
 
@@ -99,16 +99,26 @@ final class SelfAdministeredLocationDialog {
         values.put("district", selectedValue(district, customDistrict));
         values.put("city", selectedValue(city, customCity));
         values.put("building", selectedValue(building, customBuilding));
-        values.put("floor", text(floor));
+        values.put("floor", floor.getSelectedItemPosition() > 0 ? text(floor) : "");
         for (String required : List.of("region", "district", "city", "building", "floor")) {
             if (values.get(required).isBlank()
                     || values.get(required).equals("Philippines")
                     || values.get(required).equals("Province / district not listed")
                     || values.get(required).equals("City / municipality not listed")) {
-                if (!"floor".equals(required)) {
-                    editFor(required).setError("Choose or enter this location detail.");
+                Spinner field = switch (required) {
+                    case "region" -> region;
+                    case "district" -> district;
+                    case "city" -> city;
+                    case "floor" -> floor;
+                    default -> building;
+                };
+                EditText custom = "floor".equals(required) ? null : editFor(required);
+                if (custom != null && custom.isShown() && PhilippineLocations.OTHER.equals(text(field))) {
+                    custom.requestFocus();
+                    custom.setError("Enter this location detail.");
                 } else {
-                    floor.requestFocus();
+                    field.requestRectangleOnScreen(new android.graphics.Rect(0, 0, field.getWidth(), field.getHeight()));
+                    field.performClick();
                 }
                 return;
             }
@@ -149,6 +159,8 @@ final class SelfAdministeredLocationDialog {
         titleParams.topMargin = dp(10);
         content.addView(title, titleParams);
         Spinner spinner = new Spinner(activity);
+        title.setLabelFor(View.generateViewId());
+        spinner.setId(title.getLabelFor());
         spinner.setMinimumHeight(dp(56));
         spinner.setBackground(ThemeColors.background(activity, R.drawable.button_outline));
         spinner.setPadding(dp(8), 0, dp(8), 0);
@@ -224,10 +236,10 @@ final class SelfAdministeredLocationDialog {
     private String selectedValue(Spinner spinner, EditText custom) {
         String value = text(spinner);
         if (PhilippineLocations.OTHER.equals(value)) return custom.getText().toString().trim();
+        if (value.equals("Select an option")) return "";
         if (spinner == building && !custom.getText().toString().trim().isEmpty()) {
             return value + " - " + custom.getText().toString().trim();
         }
-        if (value.equals("Select an option")) return "";
         return value;
     }
 

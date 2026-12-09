@@ -80,10 +80,11 @@ final class ThreeStepCommandView extends View {
 
     @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         float inset = dp(18);
-        float circleSize = dp(74);
-        float squareSize = dp(68);
+        float circleSize = Math.min(dp(74), (width - 4 * inset) / 3f);
+        float squareSize = Math.min(dp(68), circleSize);
         circle.set(inset, height * .43f, inset + circleSize, height * .43f + circleSize);
-        square.set(width * .46f, height * .43f, width * .46f + squareSize, height * .43f + squareSize);
+        float middle = (width - squareSize) / 2f;
+        square.set(middle, height * .43f, middle + squareSize, height * .43f + squareSize);
         target.set(width - squareSize - inset, height * .53f,
                 width - inset, height * .53f + squareSize);
         initialCircle.set(circle);
@@ -126,9 +127,18 @@ final class ThreeStepCommandView extends View {
                                 target.centerY() - square.height() / 2);
                     }
                     draggingSquare = false;
+                    getParent().requestDisallowInterceptTouchEvent(false);
                     notifyStepListener();
                 }
                 performClick();
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                if (draggingSquare) {
+                    if (squareInTarget) square.offsetTo(target.left, target.top);
+                    else square.set(initialSquare);
+                    draggingSquare = false;
+                    getParent().requestDisallowInterceptTouchEvent(false);
+                }
                 break;
         }
         invalidate();
