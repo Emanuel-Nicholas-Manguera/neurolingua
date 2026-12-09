@@ -32,15 +32,20 @@ public class ExamSpiralTest {
         }
     }
 
-    @Test public void speechControlsAreVisibleButUnavailableInTheExamLayout() {
+    @Test public void speechInputIsEnabledForSpokenExamItems() {
         try (ActivityScenario<MainActivity> screen = ActivityTestSupport.launchAsPatient()) {
             AtomicReference<View> controls = new AtomicReference<>();
             screen.onActivity(activity -> {
+                DemoWorkspace workspace = new DemoWorkspace(activity);
+                try (AssessmentStore store = new AssessmentStore(activity, workspace.assessmentDatabaseName(
+                        workspace.currentPatientEmail(workspace.currentUser())))) {
+                    store.startOrResume(java.time.LocalDate.now());
+                }
                 activity.findViewById(R.id.start_test).performClick();
                 controls.set(activity.findViewById(R.id.voice_controls));
-                assertFalse("Speak is only a visual placeholder",
+                assertTrue("Spoken items allow microphone input",
                         activity.findViewById(R.id.voice_speak).isEnabled());
-                assertFalse("Read aloud is only a visual placeholder",
+                assertTrue("Question replay is available",
                         activity.findViewById(R.id.voice_read).isEnabled());
                 assertFalse("Speech language cannot be changed in this build",
                         activity.findViewById(R.id.voice_language).isEnabled());
