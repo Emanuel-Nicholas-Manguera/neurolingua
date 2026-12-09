@@ -17,7 +17,7 @@ final class AssessmentStore extends SQLiteOpenHelper {
     static final String SCORED = "scored";
     static final String SELF_ADMINISTERED = "self_administered";
     static final String ASSISTED = "assisted";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     AssessmentStore(Context context) {
         this(context, "assessments.db");
@@ -39,6 +39,7 @@ final class AssessmentStore extends SQLiteOpenHelper {
                 + "mode TEXT NOT NULL DEFAULT 'assisted' CHECK(mode IN ('assisted','self_administered')))");
         db.execSQL("CREATE UNIQUE INDEX one_active_test ON sessions(status) WHERE status='active'");
         createItemsTable(db, "items");
+        createOrientationTable(db);
     }
 
     @Override
@@ -49,9 +50,102 @@ final class AssessmentStore extends SQLiteOpenHelper {
         }
         if (oldVersion == 2) {
             db.execSQL("ALTER TABLE sessions ADD COLUMN mode TEXT NOT NULL DEFAULT 'assisted'");
-        } else if (oldVersion != 3) {
+            oldVersion = 3;
+        }
+        if (oldVersion == 3) {
+            createOrientationTable(db);
+        } else {
             throw new IllegalStateException("Missing migration from " + oldVersion + " to " + newVersion);
         }
+    }
+
+    private static void createOrientationTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE orientation_capture (session_id INTEGER PRIMARY KEY REFERENCES sessions(id), "
+                + "started_ms INTEGER NOT NULL, settled INTEGER NOT NULL DEFAULT 0)");
+    }
+
+    long startPhoneVisit(java.time.Instant instant, String mode) {
+        var local = instant.atZone(PhilippineOrientation.ZONE);
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            long id = startOrResume(local.toLocalDate(), mode);
+            // A pristine pre-update visit can adopt the new questions. Preserve every existing response.
+            try (Cursor row = db.rawQuery("SELECT 1 FROM orientation_capture WHERE session_id=? UNION ALL "
+                    + "SELECT 1 FROM items WHERE session_id=? AND (confirmed=1 OR answer<>'' OR source<>'') LIMIT 1",
+                    new String[]{Long.toString(id), Long.toString(id)})) {
+                if (!row.moveToFirst()) {
+                    db.execSQL("INSERT INTO orientation_capture(session_id,started_ms) VALUES(?,?)",
+                            new Object[]{id, instant.toEpochMilli()});
+                    db.execSQL("UPDATE sessions SET day=? WHERE id=?", new Object[]{local.toLocalDate().toString(),id});
+                    int position = 0;
+                    for (var prompt : AssessmentProtocol.phoneOrientation(local)) {
+                        db.execSQL("UPDATE items SET prompt=?,reference=?,section=? WHERE session_id=? AND position=?",
+                                new Object[]{prompt.prompt(), prompt.reference(), prompt.section(), id, position++});
+                    }
+                }
+            }
+            Assessment visit = get(id);
+            Assessment.Item current = visit.currentItem();
+            if (current != null && current.position() < 10
+                    && ExamStimuli.find("registration", visit.items().get(10).reference()) == null
+                    && visit.items().stream().skip(10).noneMatch(item -> item.confirmed() || !item.answer().isEmpty())) {
+                // Preserve older visits that have reached registration or already have task answers.
+                ExamStimuli.Selection draw = ExamStimuli.draw();
+                for (Assessment.Item item : visit.items()) {
+                    String key = visit.key(item.position());
+                    ExamStimuli.Target target = switch (key) {
+                        case "registration", "recall" -> draw.words();
+                        case "pencil" -> draw.firstObject();
+                        case "watch" -> draw.secondObject();
+                        case "repetition" -> draw.phrase();
+                        default -> null;
+                    };
+                    if (target != null) writeStimulus(id, item.position(), key, target, false);
+                }
+            }
+            db.setTransactionSuccessful();
+            return id;
+        } finally { db.endTransaction(); }
+    }
+
+    void writeStimulus(long id, int position, String key,
+                       ExamStimuli.Target target, boolean filipino) {
+        getWritableDatabase().execSQL("UPDATE items SET prompt=?,reference=? WHERE session_id=? AND position=? AND confirmed=0 AND answer=''",
+                new Object[]{ExamStimuli.prompt(key, filipino), target.text(filipino), id, position});
+    }
+
+    long pendingLocation(long id) {
+        try (Cursor row = getReadableDatabase().rawQuery("SELECT started_ms FROM orientation_capture "
+                + "JOIN sessions ON sessions.id=session_id WHERE session_id=? AND settled=0 AND status IN ('active','pending')",
+                new String[]{Long.toString(id)})) {
+            return row.moveToFirst() ? row.getLong(0) : 0;
+        }
+    }
+
+    void settleLocation(long id, PhilippineOrientation.Place place) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            if (pendingLocation(id) != 0) {
+                int position = 5;
+                for (String reference : place.references()) {
+                    db.execSQL("UPDATE items SET reference=? WHERE session_id=? AND position=? AND mark IS NULL",
+                            new Object[]{reference, id, position++});
+                }
+                db.execSQL("UPDATE orientation_capture SET settled=1 WHERE session_id=?", new Object[]{id});
+                Assessment session = get(id);
+                if (PENDING.equals(session.status()) && isSelfAdministered(id)) {
+                    for (var entry : SelfAdministeredScorer.score(session).entrySet()) {
+                        int index = entry.getKey();
+                        if (index < 10 && session.items().get(index).mark() == null)
+                            setReviewMark(id, index, entry.getValue());
+                    }
+                    finalizeScore(id);
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally { db.endTransaction(); }
     }
 
     private void migrateV1ToV2(SQLiteDatabase db) {
@@ -167,8 +261,13 @@ final class AssessmentStore extends SQLiteOpenHelper {
             if (assessment == null || assessment.currentItem() != null) {
                 throw new IllegalStateException("All assessment responses must be confirmed first");
             }
+            boolean needsReview = false;
             for (Assessment.Item item : assessment.items()) {
                 Integer mark = marks.get(item.position());
+                if (mark == null && assessment.phoneOrientation() && item.position() < 10) {
+                    needsReview = true;
+                    continue;
+                }
                 if (mark == null || mark < 0 || mark > item.maxPoints()) {
                     throw new IllegalArgumentException("Invalid automatic mark for item " + (item.position() + 1));
                 }
@@ -178,7 +277,7 @@ final class AssessmentStore extends SQLiteOpenHelper {
                         new String[]{Long.toString(id), Integer.toString(item.position())});
             }
             ContentValues session = new ContentValues();
-            session.put("status", SCORED);
+            session.put("status", needsReview ? PENDING : SCORED);
             db.update("sessions", session, "id=? AND status='active'",
                     new String[]{Long.toString(id)});
             db.setTransactionSuccessful();
@@ -270,11 +369,13 @@ final class AssessmentStore extends SQLiteOpenHelper {
         String[] key = {Long.toString(id)};
         SQLiteDatabase db = getReadableDatabase();
         LocalDate day;
+        boolean phoneOrientation;
         String status;
-        try (Cursor rows = db.rawQuery("SELECT day,status FROM sessions WHERE id=?", key)) {
+        try (Cursor rows = db.rawQuery("SELECT day,status,EXISTS(SELECT 1 FROM orientation_capture WHERE session_id=sessions.id) FROM sessions WHERE id=?", key)) {
             if (!rows.moveToFirst()) return null;
             day = LocalDate.parse(rows.getString(0));
             status = rows.getString(1);
+            phoneOrientation = rows.getInt(2) != 0;
         }
         List<Assessment.Item> items = new ArrayList<>();
         try (Cursor rows = db.rawQuery("SELECT position,section,input_type,prompt,reference,answer,source,"
@@ -286,7 +387,7 @@ final class AssessmentStore extends SQLiteOpenHelper {
                         rows.getInt(7) != 0, rows.getInt(8), rows.isNull(9) ? null : rows.getInt(9)));
             }
         }
-        return new Assessment(id, day, status, Collections.unmodifiableList(items));
+        return new Assessment(id, day, status, Collections.unmodifiableList(items), phoneOrientation);
     }
 
     List<Assessment> scoredHistory() {

@@ -21,7 +21,20 @@ final class SelfAdministeredScorer {
             int mark = 0;
             String answer = item.answer();
             int position = item.position();
-            String key = protocolKey(assessment, position);
+            String key = assessment.key(position);
+            if (assessment.phoneOrientation() && position < 10) {
+                Integer score;
+                if ("no-response".equals(item.source())) score = 0;
+                else if ("year".equals(key)) score = matchesInteger(answer, day.getYear()) ? 1 : 0;
+                else score = PhilippineOrientation.suggestion(key, item.reference(), answer);
+                if (score != null) marks.put(position, score);
+                continue;
+            }
+            ExamStimuli.Target target = ExamStimuli.find(key, item.reference());
+            if (target != null) {
+                marks.put(position, target.score(answer, item.reference()));
+                continue;
+            }
             switch (key) {
                 case "year" -> mark = matchesInteger(answer, day.getYear()) ? 1 : 0;
                 case "month" -> mark = matchesNormalized(answer,
@@ -29,18 +42,18 @@ final class SelfAdministeredScorer {
                 case "date" -> mark = matchesDate(answer, day) ? 1 : 0;
                 case "weekday" -> mark = matchesNormalized(answer,
                         day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)) ? 1 : 0;
-                case "season" -> mark = matchesSeason(answer, season(day)) ? 1 : 0;
+                case "season" -> mark = matchesSeason(bilingualWords(answer), season(day)) ? 1 : 0;
                 case "state", "county", "city", "building", "floor" ->
                         mark = matchesPlace(answer, item.reference()) ? 1 : 0;
-                case "registration", "recall" -> mark = keywordCount(answer,
+                case "registration", "recall" -> mark = keywordCount(bilingualWords(answer),
                         Set.of("apple", "river", "chair"));
-                case "pencil" -> mark = containsWord(answer, "pencil") ? 1 : 0;
-                case "watch" -> mark = containsWord(answer, "watch") ? 1 : 0;
+                case "pencil" -> mark = containsWord(bilingualWords(answer), "pencil") ? 1 : 0;
+                case "watch" -> mark = containsWord(bilingualWords(answer), "watch") ? 1 : 0;
                 case "repetition" -> mark = normalize(answer).contains(
                         "no ifs ands or buts") ? 1 : 0;
                 case "command" -> mark = parseCommandPoints(answer);
                 case "reading" -> mark = answer.trim().toLowerCase(Locale.ENGLISH).startsWith("confirmed") ? 1 : 0;
-                case "writing" -> mark = SentenceValidator.isValid(answer) ? 1 : 0;
+                case "writing" -> mark = SentenceValidator.isValid(item.answer()) ? 1 : 0;
                 case "drawing" -> mark = answer.contains("1 point") ? 1 : 0;
                 default -> {
                     if (key.startsWith("subtraction_")) mark = scoreSubtraction(assessment, position);
@@ -49,15 +62,6 @@ final class SelfAdministeredScorer {
             marks.put(position, Math.min(mark, item.maxPoints()));
         }
         return marks;
-    }
-
-    private static String protocolKey(Assessment assessment, int position) {
-        // The prompt position is stable; derive the exact protocol key by matching prompts.
-        try {
-            return AssessmentProtocol.prompts(assessment.day()).get(position).key();
-        } catch (IndexOutOfBoundsException error) {
-            return "";
-        }
     }
 
     static Map<String, String> profile(Context context) {
@@ -89,8 +93,24 @@ final class SelfAdministeredScorer {
                 .trim().replaceAll("\\s+", " ");
     }
 
+    private static String bilingualWords(String answer) {
+        String[] filipino = {"linggo","lunes","martes","miyerkules","huwebes","biyernes","sabado",
+                "enero","pebrero","marso","abril","mayo","hunyo","hulyo","agosto","setyembre",
+                "septiyembre","oktubre","nobyembre","disyembre","mansanas","ilog","upuan","lapis","relo","taginit","tagulan"};
+        String[] english = {"sunday","monday","tuesday","wednesday","thursday","friday","saturday",
+                "january","february","march","april","may","june","july","august","september",
+                "september","october","november","december","apple","river","chair","pencil","watch","dry","wet"};
+        String text = normalize(answer).replace("tag init","taginit").replace("tag ulan","tagulan");
+        String[] words = text.split(" ");
+        for (int i=0;i<words.length;i++) {
+            int index=java.util.Arrays.asList(filipino).indexOf(words[i]);
+            if(index>=0) words[i]=english[index];
+        }
+        return String.join(" ",words);
+    }
+
     static boolean matchesNormalized(String answer, String reference) {
-        return normalize(answer).equals(normalize(reference));
+        return bilingualWords(answer).replaceFirst("^(ngayon ay |araw ng |today is |it is )", "").equals(normalize(reference));
     }
 
     static boolean matchesSeason(String answer, String expected) {
@@ -99,6 +119,8 @@ final class SelfAdministeredScorer {
     }
 
     static boolean matchesInteger(String answer, int expected) {
+        Integer spoken = numeric(answer);
+        if (spoken != null) return spoken == expected;
         String digits = answer.replaceAll("[^0-9-]", "").trim();
         try {
             return Integer.parseInt(digits) == expected;
@@ -108,6 +130,8 @@ final class SelfAdministeredScorer {
     }
 
     static boolean matchesDate(String answer, LocalDate day) {
+        Integer spoken = numeric(answer);
+        if (spoken != null && spoken >= 1 && spoken <= 31) return Math.abs(spoken-day.getDayOfMonth()) <= 1;
         java.util.regex.Matcher numbers = Pattern.compile("\\d+").matcher(answer);
         try {
             while (numbers.find()) {
@@ -151,7 +175,7 @@ final class SelfAdministeredScorer {
     }
 
     static boolean containsWord(String answer, String target) {
-        Pattern word = Pattern.compile("(^|\\s)" + Pattern.quote(target) + "(\\s|$)");
+        Pattern word = Pattern.compile("(^|\\s)" + Pattern.quote(normalize(target)) + "(\\s|$)");
         return word.matcher(normalize(answer)).find();
     }
 
@@ -187,8 +211,35 @@ final class SelfAdministeredScorer {
         return new Integer[]{step == null ? 1 : step, answer == null ? Integer.MIN_VALUE : answer};
     }
 
+    private static final Map<String,Integer> SPOKEN_NUMBERS = spokenNumbers();
+
+    private static Map<String,Integer> spokenNumbers() {
+        Map<String,Integer> forms = new HashMap<>();
+        String[] units = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+        String[] tens = "zero ten twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+        String[] fil = "sero isa dalawa tatlo apat lima anim pito walo siyam".split(" ");
+        String[] filTens = "sero sampu dalawampu tatlumpu apatnapu limampu animnapu pitumpu walumpu siyamnapu".split(" ");
+        String[] teens = "sampu labing-isa labindalawa labintatlo labing-apat labinlima labing-anim labimpito labing-walo labinsiyam".split(" ");
+        for (int i=0;i<100;i++) {
+            String tail = i%10==0 ? "" : " "+units[i%10];
+            String en = i<20 ? units[i] : tens[i/10]+tail;
+            String tl = i<10 ? fil[i] : i<20 ? normalize(teens[i-10])
+                    : filTens[i/10]+(i%10==0 ? "" : "t "+fil[i%10]);
+            forms.put(en,i);
+            forms.put(tl,i);
+            forms.put("two thousand "+en,2000+i);
+            forms.put("twenty "+en,2000+i);
+            forms.put("dalawang libo at "+tl,2000+i);
+        }
+        return forms;
+    }
+
     private static Integer numeric(String text) {
-        String digits = text == null ? "" : text.replaceAll("[^0-9-]", "").trim();
+        if (text == null) return null;
+        String number = normalize(text.replace("'", "").replace("\u2019", ""));
+        Integer spoken = SPOKEN_NUMBERS.get(number);
+        if (spoken != null) return spoken;
+        String digits = text.replaceAll("[^0-9-]", "").trim();
         try {
             return digits.isEmpty() ? null : Integer.valueOf(digits);
         } catch (NumberFormatException error) {

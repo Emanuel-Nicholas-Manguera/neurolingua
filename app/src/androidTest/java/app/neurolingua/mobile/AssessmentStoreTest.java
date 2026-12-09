@@ -231,7 +231,7 @@ public class AssessmentStoreTest {
                 case "month" -> "November";
                 case "date" -> "24";
                 case "weekday" -> "Tuesday";
-                case "season" -> "dry";
+                case "season" -> "wet"; // November in the legacy protocol.
                 case "state" -> "NCR";
                 case "county" -> location.get("district");
                 case "city" -> "Manila";
@@ -263,6 +263,115 @@ public class AssessmentStoreTest {
         store.finalizeAutoScore(id, marks);
         assertEquals(AssessmentStore.SCORED, store.get(id).status());
         assertEquals(30, store.get(id).score());
+    }
+
+    @Test public void phoneReferencesFreezeAtTheManilaStartEvenWhenResumedLater() {
+        var instant = java.time.Instant.parse("2026-12-09T16:02:00Z");
+        long id = store.startPhoneVisit(instant, AssessmentStore.SELF_ADMINISTERED);
+        store.settleLocation(id, new PhilippineOrientation.Place("Philippines", "National Capital Region (NCR)",
+                "Manila", "5th District of Manila", "SM City Manila"));
+        store.settleLocation(id, PhilippineOrientation.Place.UNKNOWN);
+        assertEquals(id, store.startPhoneVisit(instant.plusSeconds(90000), AssessmentStore.SELF_ADMINISTERED));
+        String[] answers = {"sampu", "Disyembre", "2026", "Huwebes", "madaling araw", "Pilipinas",
+                "N C R", "Maynila", "fifth district", "mall"};
+        for (int i = 0; i < answers.length; i++) store.saveDraft(id, i, answers[i], "typed");
+        var session = store.get(id);
+        assertEquals(LocalDate.of(2026, 12, 10), session.day());
+        assertEquals("Midnight", session.items().get(4).reference());
+        assertEquals("SM City Manila", session.items().get(9).reference());
+        var scores = SelfAdministeredScorer.score(session);
+        for (int i = 0; i < answers.length; i++) assertEquals("orientation " + i, Integer.valueOf(1), scores.get(i));
+    }
+
+    @Test public void randomizedTasksResumeAndScoreAgainstSavedTargets() {
+        var now = java.time.Instant.now();
+        long id = store.startPhoneVisit(now, AssessmentStore.SELF_ADMINISTERED);
+        Assessment visit = store.get(id);
+        String words = visit.items().get(10).reference();
+        assertEquals(words, visit.items().get(16).reference());
+        assertNotEquals(visit.items().get(17).reference(), visit.items().get(18).reference());
+        assertEquals(id, store.startPhoneVisit(now.plusSeconds(600), AssessmentStore.SELF_ADMINISTERED));
+        assertEquals(visit.items(), store.get(id).items());
+        for (int pos : new int[]{10, 16, 17, 18, 19}) {
+            String key = visit.key(pos);
+            var target = ExamStimuli.find(key, visit.items().get(pos).reference());
+            assertNotNull(target);
+            store.writeStimulus(id, pos, key, target, true);
+            store.saveDraft(id, pos, target.fil(), "typed");
+        }
+        var marks = SelfAdministeredScorer.score(store.get(id));
+        for (int pos : new int[]{10, 16, 17, 18, 19})
+            assertEquals(Integer.valueOf(visit.items().get(pos).maxPoints()), marks.get(pos));
+        var phrase = ExamStimuli.find("repetition", visit.items().get(19).reference());
+        store.saveDraft(id, 19, phrase.en(), "typed");
+        assertEquals(Integer.valueOf(0), SelfAdministeredScorer.score(store.get(id)).get(19));
+    }
+
+    @Test public void everyApprovedStimulusHasMediaAndBilingualScoring() throws Exception {
+        var ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        for (var bank : List.of(ExamStimuli.WORDS, ExamStimuli.PHRASES, ExamStimuli.OBJECTS)) {
+            for (var target : bank) {
+                for (boolean fil : new boolean[]{false, true}) {
+                    try (var fd = ctx.getAssets().openFd("maria/" + (fil ? "fil_" : "en_") + target.cue() + ".mp3")) {
+                        assertTrue(fd.getLength() > 4096);
+                    }
+                    assertEquals(bank == ExamStimuli.WORDS ? 3 : 1,
+                            target.score(target.text(fil), target.text(fil)));
+                    assertEquals(0, target.score("unrelated", target.text(fil)));
+                }
+                if (target.isObject()) assertNotNull(ctx.getDrawable(target.photo()));
+                if (bank == ExamStimuli.WORDS) {
+                    String en = target.en().split(", ")[0];
+                    String[] fil = target.fil().split(", ");
+                    assertEquals(2, target.score(en + " " + fil[0] + " " + fil[1], target.en()));
+                }
+            }
+        }
+        assertEquals(1, ExamStimuli.OBJECTS.get(5).score("pinggan", "plate"));
+    }
+
+    @Test public void missingLocationPreservesAnswerForExaminer() {
+        long id = store.startPhoneVisit(java.time.Instant.now(), AssessmentStore.SELF_ADMINISTERED);
+        store.settleLocation(id, PhilippineOrientation.Place.UNKNOWN);
+        for (int i = 0; i < 24; i++) {
+            if (i == 9) {
+                store.saveDraft(id, i, "sa mall", "ebranchformer");
+                store.confirm(id, i);
+            } else store.confirmNoResponse(id, i);
+        }
+        store.finalizeAutoScore(id, SelfAdministeredScorer.score(store.get(id)));
+        var session = store.get(id);
+        assertEquals(AssessmentStore.PENDING, session.status());
+        assertEquals("sa mall", session.items().get(9).answer());
+        assertNull(session.items().get(9).mark());
+        assertFalse(store.finalizeScore(id));
+    }
+
+    @Test public void keepLegacyVisitWithDraftWhenResuming() {
+        long id = store.startOrResume(day);
+        store.saveDraft(id, 0, "2026", "typed");
+        assertEquals(id, store.startPhoneVisit(java.time.Instant.now(), AssessmentStore.ASSISTED));
+        assertFalse(store.get(id).phoneOrientation());
+        assertEquals("2026", store.get(id).currentItem().answer());
+        assertEquals(day, store.get(id).day());
+    }
+
+    @Test public void verifiedMapsSeparateLegislativeDistrictFromVenue() throws Exception {
+        OrientationMap map=new OrientationMap(InstrumentationRegistry.getInstrumentation().getTargetContext().getAssets());
+        PhilippineOrientation.Place sm=map.lookup(14.58982,120.98324,7,true);
+        assertEquals("Philippines",sm.country()); assertTrue(sm.region().contains("National Capital"));
+        assertEquals("manila",PhilippineOrientation.cityName(sm.city()));
+        assertEquals("5th District of Manila",sm.district()); assertEquals("SM City Manila",sm.venue());
+        PhilippineOrientation.Place walls=map.lookup(14.5904,120.9752,8,true);
+        assertEquals("5th District of Manila",walls.district());assertEquals("Intramuros",walls.venue());
+        PhilippineOrientation.Place near=map.lookup(14.58982,120.98324,160,true);
+        assertEquals("",near.venue());
+        PhilippineOrientation.Place approximate=map.lookup(14.58982,120.98324,1200,false);
+        assertEquals("",approximate.venue());assertEquals("",approximate.district());
+        PhilippineOrientation.Place cebu=map.lookup(10.3147,123.8940,15,true);
+        assertEquals("Philippines",cebu.country());assertTrue(cebu.region().contains("Central Visayas"));
+        assertEquals("cebu",PhilippineOrientation.cityName(cebu.city()));assertEquals("",cebu.district());
+        assertEquals(PhilippineOrientation.Place.UNKNOWN,map.lookup(0,0,10,true));
     }
 
     private long score(LocalDate testDay, int mark) {

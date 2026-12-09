@@ -26,7 +26,7 @@ final class RecordSheet {
             boolean selfMode = session.items().stream()
                     .anyMatch(item -> item.source().startsWith("self-"));
             if (selfMode) {
-                sheet.add(sheet.text("Self-Administered (Auto-Scored)", 16, R.attr.paletteMuted), 6);
+                sheet.add(sheet.text("Self-administered assessment", 16, R.attr.paletteMuted), 6);
             }
         }
         Button save = sheet.button(activity.getString(R.string.save_score), true);
@@ -37,7 +37,7 @@ final class RecordSheet {
             sheet.add(prompt, 10);
             sheet.add(sheet.text(activity.getString(R.string.recorded_answer, item.answer()), 16, R.attr.paletteText), 5);
             if (reviewing) {
-                sheet.add(sheet.text(activity.getString(R.string.reference_answer, item.reference()), 14, R.attr.paletteMuted), 4);
+                sheet.add(sheet.text(activity.getString(R.string.reference_answer, item.reference().isEmpty() ? "Location unavailable at visit start" : item.reference()), 14, R.attr.paletteMuted), 4);
                 RadioGroup group = new RadioGroup(activity);
                 group.setOrientation(LinearLayout.HORIZONTAL);
                 for (int points = 0; points <= item.maxPoints(); points++) {

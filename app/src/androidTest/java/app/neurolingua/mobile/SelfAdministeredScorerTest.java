@@ -9,6 +9,13 @@ import org.junit.Test;
 import java.time.LocalDate;
 
 public class SelfAdministeredScorerTest {
+    @Test public void scoresSpokenEnglishFilipinoAndMixedAnswers() {
+        assertTrue(SelfAdministeredScorer.matchesInteger("twenty twenty six", 2026));
+        assertTrue(SelfAdministeredScorer.matchesInteger("dalawang libo at dalawampu't anim", 2026));
+        assertTrue(SelfAdministeredScorer.matchesNormalized("today is miyerkules", "Wednesday"));
+        assertFalse(SelfAdministeredScorer.matchesNormalized("hindi miyerkules", "Wednesday"));
+    }
+
     @Test public void normalizationMatchesRecallAndRegistrationWords() {
         assertEquals(3, SelfAdministeredScorer.keywordCount(
                 "Chair, APPLE! river.",
