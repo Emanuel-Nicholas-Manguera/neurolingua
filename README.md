@@ -14,8 +14,7 @@ Neurolingua now asks which assessment mode to use when starting a new test:
 **Self-Administered (Auto-Scored)** for a patient completing the 24-step workflow alone,
 or **Caregiver / Examiner Assisted** to preserve the existing reviewer-marking workflow.
 Self-administered sessions first confirm a Philippine location, then deterministically score
-answers in Java and record the result directly in SQLite. E-Branchformer ASR is not integrated;
-answers are selected or typed. Scoring uses no ML model or external API.
+answers in Java and record the result directly in SQLite. Spoken items support offline Filipino, English, and Taglish transcription with the epoch-100 E-Branchformer (CTC prefix beam 24, token shortlist 8, equal-weight attention rescoring). Tap **Speak answer**, then **Done speaking**. Review the transcript and suggested score, edit or record again, then confirm. The scoring rules run locally.
 
 1. Open **Start Test** on Home. Enter an answer or examiner note, review it, and move through the 24 assessment steps. Returning Home offers **Resume test** for an unfinished session.
 2. After **Finish test**, return Home and open **Review answers**. Award points using each item's scoring reference; multi-point tasks allow partial credit. **Save score** becomes available when every item has been marked.
@@ -57,12 +56,11 @@ Accounts, access choices, messages, medication schedules, intake logs, and
 assessment history are stored on this device. These features are for UI
 demonstration only: there is no Firebase/server authentication, email delivery,
 or real-time messaging, and this is not a production medical-data service.
-Voice transcription and trained ML inference are also not integrated; answers
-are entered manually and reviewed by a person.
+Microphone recordings remain in memory during transcription. The assessment stores the transcript locally.
 
 ## Future speech, AI, and explainability
 
-The app currently uses manual input and reviewer marks. Assessment answers and examiner notes are stored in the app's local SQLite database. New installs open to the local demo sign-in; notification permission is requested only if you opt into medication reminders.
+The app accepts spoken and typed answers. Assessment answers and examiner notes are stored in the app's local SQLite database. New installs open to the local demo sign-in; notification permission is requested only if you opt into medication reminders.
 
 - [AssessmentStore](app/src/main/java/app/neurolingua/mobile/AssessmentStore.java) saves assessment steps, scoring references, input source, entered answers, and reviewer marks. The current review is examiner-entered; it does not use a trained scoring model.
 - [RecordAssistant](app/src/main/java/app/neurolingua/mobile/RecordAssistant.java) implements the local question-and-answer baseline used by Neo. The saved item marks supply the facts for the assistant. Training and model inference are separate work.

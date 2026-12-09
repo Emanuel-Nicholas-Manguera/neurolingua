@@ -82,6 +82,56 @@ public final class MainActivity extends Activity {
     private String page = "login";
     private AlertDialog editor;
     private EditText answerInput;
+    private SpokenAnswer spokenAnswer;
+    private QuestionVoice questionVoice;
+    private VisitLocation visitLocation;
+    private boolean activityResumed;
+    private boolean filipinoQuestions;
+    private long narratedSession;
+    private int narratedPosition = -1;
+
+    private static final int MICROPHONE_REQUEST = 818;
+
+    private void speakAnswer(Assessment session, Assessment.Item item) {
+        if (!requireManagementPermission(DemoWorkspace.Permission.COMPLETE_ASSESSMENTS)) return;
+        questionVoice.stop();
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, MICROPHONE_REQUEST);
+            return;
+        }
+        spokenAnswer = new SpokenAnswer(this, text -> {
+            Assessment.Item current = store.get(session.id()).currentItem();
+            if (!"exam".equals(page) || sessionId != session.id() || current == null ||
+                    current.position() != item.position() ||
+                    !requireManagementPermission(DemoWorkspace.Permission.COMPLETE_ASSESSMENTS)) return;
+            store.saveDraft(session.id(), item.position(), text, "ebranchformer");
+            showExam();
+        });
+        spokenAnswer.start();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        activityResumed = true;
+        if ("exam".equals(page) && visitLocation != null) visitLocation.begin(sessionId);
+    }
+
+    @Override protected void onPause() {
+        activityResumed = false;
+        super.onPause();
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused && "exam".equals(page) && store != null && editor == null) narrateIfNew();
+    }
+
+    @Override protected void onStop() {
+        if (visitLocation != null) visitLocation.suspend();
+        if (questionVoice != null) questionVoice.stop();
+        if (spokenAnswer != null) spokenAnswer.cancel();
+        super.onStop();
+    }
     private DetailSheet detail;
     private NeoChat.Conversation conversation;
     private String activeThreadId;
@@ -105,6 +155,9 @@ public final class MainActivity extends Activity {
             customUi = new CustomThemeUi(this, new CustomPalette(ColorTheme.customColor(this), dark));
         }
         super.onCreate(savedInstanceState);
+        questionVoice = new QuestionVoice(this);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        filipinoQuestions = getPreferences(MODE_PRIVATE).getBoolean("filipino_questions", false);
         if (customUi != null) customUi.window(getWindow());
         root = new FrameLayout(this);
         root.setBackgroundColor(ThemeColors.get(this, R.attr.paletteSurface));
@@ -189,6 +242,8 @@ public final class MainActivity extends Activity {
         } else if ("medication_view".equals(page)) {
             showReadOnlyMedicationTracker();
         } else if ("exam".equals(page) && store != null && store.get(sessionId) != null) {
+            if (AssessmentStore.ACTIVE.equals(store.get(sessionId).status()))
+                sessionId = store.startPhoneVisit(java.time.Instant.now(), store.isSelfAdministered(sessionId) ? AssessmentStore.SELF_ADMINISTERED : AssessmentStore.ASSISTED);
             showExam();
             if (savedInstanceState != null && savedInstanceState.containsKey("editing")
                     && "exam".equals(page)) {
@@ -666,6 +721,20 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == VisitLocation.PERMISSION) {
+            if (visitLocation != null && visitLocation.permissionPending) visitLocation.permissionResult(sessionId);
+            if (hasWindowFocus() && "exam".equals(page)) narrateIfNew();
+            return;
+        }
+        if (requestCode == MICROPHONE_REQUEST) {
+            if ("exam".equals(page) && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Assessment session = store.get(sessionId);
+                if (session.currentItem() != null) speakAnswer(session, session.currentItem());
+            } else {
+                android.widget.Toast.makeText(this, "Microphone permission is needed to speak an answer.", android.widget.Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if (requestCode != NOTIFICATION_PERMISSION_REQUEST || !pendingReminderSave) return;
         pendingReminderSave = false;
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
@@ -756,6 +825,10 @@ public final class MainActivity extends Activity {
     }
 
     private void screen(String name, int layout) {
+        if ("exam".equals(page) && !"exam".equals(name)) {
+            questionVoice.stop();
+            narratedPosition = -1;
+        }
         page = name;
         root.removeAllViews();
         View content = getLayoutInflater().inflate(layout, root, false);
@@ -781,10 +854,12 @@ public final class MainActivity extends Activity {
         if (patientEmail == null) return;
         activePatientEmail = patientEmail;
         store = new AssessmentStore(this, demoWorkspace.assessmentDatabaseName(patientEmail));
+        visitLocation = new VisitLocation(this, store);
         healthStore = new HealthStore(this, demoWorkspace.healthDatabaseName(patientEmail));
     }
 
     private void closePatientWorkspace() {
+        if (visitLocation != null) { visitLocation.close(); visitLocation = null; }
         if (store != null) {
             store.close();
             store = null;
@@ -1968,13 +2043,13 @@ public final class MainActivity extends Activity {
         Assessment session = store.get(sessionId);
         Assessment.Item item = session.currentItem();
         if (item == null) {
-            if (store.isSelfAdministered(session.id())) {
+            if (AssessmentStore.ACTIVE.equals(session.status()) && store.isSelfAdministered(session.id())) {
                 java.util.Map<Integer, Integer> marks = SelfAdministeredScorer.score(session);
                 store.finalizeAutoScore(session.id(), marks);
             }
             screen("done", R.layout.screen_complete);
             TextView completion = findViewById(R.id.completion_text);
-            completion.setText(store.isSelfAdministered(session.id())
+            completion.setText(AssessmentStore.SCORED.equals(store.get(sessionId).status())
                     ? R.string.self_completion
                     : R.string.completion);
             findViewById(R.id.home).setOnClickListener(v -> showHome());
@@ -1988,8 +2063,31 @@ public final class MainActivity extends Activity {
         ((TextView) findViewById(R.id.question_section)).setText(item.section());
         TextView prompt = findViewById(R.id.prompt);
         boolean selfMode = store.isSelfAdministered(session.id());
-        String key = AssessmentProtocol.prompts(session.day()).get(item.position()).key();
-        if (selfMode) {
+        String key = session.key(item.position());
+        boolean orientation = session.phoneOrientation() && item.position() < 10;
+        Button language = findViewById(R.id.question_language);
+        ExamStimuli.Target target = ExamStimuli.find(key, item.reference());
+        boolean canChangeLanguage = orientation || (target != null && item.answer().isEmpty());
+        language.setVisibility(canChangeLanguage ? View.VISIBLE : View.GONE);
+        if (canChangeLanguage) {
+            language.setText(filipinoQuestions ? "English" : "Filipino");
+            language.setContentDescription("Switch questions to " + language.getText());
+            language.setOnClickListener(v -> {
+                filipinoQuestions = !filipinoQuestions;
+                getPreferences(MODE_PRIVATE).edit().putBoolean("filipino_questions", filipinoQuestions).apply();
+                narratedPosition = -1;
+                showExam();
+            });
+        }
+        if (orientation) {
+            var question = AssessmentProtocol.ORIENTATION.get(item.position());
+            prompt.setText(filipinoQuestions ? question.filipino() : question.english());
+        } else if (target != null) {
+            boolean filipino = item.answer().isEmpty() ? filipinoQuestions : target.fil().equals(item.reference());
+            prompt.setText(ExamStimuli.prompt(key, filipino));
+            if (!item.reference().equals(target.text(filipino)))
+                store.writeStimulus(session.id(), item.position(), key, target, filipino);
+        } else if (selfMode) {
             String selfPrompt = SelfAdministeredPrompts.forKey(key, item.prompt());
             String emphasized = "registration".equals(key) ? "Apple, River, Chair"
                     : "repetition".equals(key) ? "No ifs, ands, or buts." : null;
@@ -2007,17 +2105,74 @@ public final class MainActivity extends Activity {
             prompt.setText(item.prompt());
         }
         boolean examinerTask = AssessmentProtocol.EXAMINER.equals(item.inputType());
-        boolean compactTask = selfMode && SelfAdministeredPrompts.isCompactTask(key);
-        boolean objectTask = selfMode && ("pencil".equals(key) || "watch".equals(key));
+        boolean showSpiral = !examinerTask && item.answer().isEmpty();
+        boolean objectTask = target != null ? target.isObject() : selfMode && ("pencil".equals(key) || "watch".equals(key));
         View spiral = findViewById(R.id.exam_spiral);
-        spiral.setVisibility(compactTask || objectTask ? View.GONE : View.VISIBLE);
-        findViewById(R.id.exam_top_space).setVisibility(compactTask || objectTask ? View.GONE : View.VISIBLE);
-        findViewById(R.id.exam_bottom_space).setVisibility(compactTask || objectTask ? View.GONE : View.VISIBLE);
-        prompt.setTextSize(compactTask || examinerTask || prompt.getText().length() > 110 ? 22 : 30);
-        prompt.setGravity(compactTask || examinerTask
+        spiral.setVisibility(showSpiral && !objectTask ? View.VISIBLE : View.GONE);
+        findViewById(R.id.exam_top_space).setVisibility(!showSpiral || objectTask ? View.GONE : View.VISIBLE);
+        findViewById(R.id.exam_bottom_space).setVisibility(!showSpiral || objectTask ? View.GONE : View.VISIBLE);
+        prompt.setTextSize(examinerTask || prompt.getText().length() > 110 ? 22 : 30);
+        prompt.setGravity(examinerTask
                 ? android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL
                 : android.view.Gravity.CENTER);
+        ScrollView scroll = findViewById(R.id.exam_scroll);
+        scroll.scrollTo(0, 0);
+        findViewById(R.id.voice_read).setOnClickListener(v -> playQuestion(session, item));
         renderAnswer(session, item);
+        if (activityResumed && session.phoneOrientation()) visitLocation.begin(sessionId);
+        if (hasWindowFocus()) narrateIfNew();
+    }
+
+    void locationReady(long id) {
+        if (id != sessionId) return;
+        if ("done".equals(page) && AssessmentStore.SCORED.equals(store.get(id).status())) {
+            ((TextView) findViewById(R.id.completion_text)).setText(R.string.self_completion);
+        }
+        if (!"exam".equals(page)) return;
+        Assessment session = store.get(id);
+        Assessment.Item item = session.currentItem();
+        if (item != null && item.position() >= 5 && item.position() < 10 && !item.answer().isEmpty())
+            renderAnswer(session, item);
+    }
+
+    private void narrateIfNew() {
+        if (!activityResumed || visitLocation == null || visitLocation.permissionPending) return;
+        Assessment session = store.get(sessionId);
+        if (session == null || session.currentItem() == null) return;
+        Assessment.Item item = session.currentItem();
+        if (narratedSession == sessionId && narratedPosition == item.position()) return;
+        narratedSession = sessionId;
+        narratedPosition = item.position();
+        if (item.answer().isEmpty() && findViewById(R.id.prompt) != null) playQuestion(session, item);
+    }
+
+    private void playQuestion(Assessment session, Assessment.Item item) {
+        String key = session.key(item.position());
+        String text = ((TextView) findViewById(R.id.prompt)).getText().toString();
+        String cue = null;
+        ExamStimuli.Target target = ExamStimuli.find(key, item.reference());
+        if (target != null) {
+            boolean filipino = item.answer().isEmpty() ? filipinoQuestions : target.fil().equals(item.reference());
+            cue = "recall".equals(key) ? "recall" : target.cue();
+            questionVoice.play("maria/" + (filipino ? "fil_" : "en_") + cue + ".mp3", text);
+            return;
+        }
+        if (session.phoneOrientation() && item.position() < 10) {
+            cue = key;
+        } else if (!store.isSelfAdministered(sessionId)) {
+            // Keep examiner-only material, including object names, out of patient-facing audio.
+            switch (key) {
+                case "registration" -> cue = "register";
+                case "recall" -> cue = "recall";
+                case "pencil", "watch" -> cue = "name";
+                case "repetition" -> cue = "repeat";
+                case "subtraction_1" -> text = "Start at one hundred and subtract seven.";
+                case "subtraction_2", "subtraction_3", "subtraction_4", "subtraction_5" -> text = "Subtract seven again.";
+                case "command", "reading", "writing", "drawing" -> text = "Your examiner will guide you through this task.";
+            }
+        }
+        boolean filipino = session.phoneOrientation() && filipinoQuestions;
+        questionVoice.play(cue == null ? null : "maria/" + (filipino ? "fil_" : "en_") + cue + ".mp3", text);
     }
 
     private void clearSelfTaskViews(ViewGroup parent) {
@@ -2030,7 +2185,7 @@ public final class MainActivity extends Activity {
         if (!requireManagementPermission(DemoWorkspace.Permission.COMPLETE_ASSESSMENTS)) return;
         long active = store.latestId(AssessmentStore.ACTIVE);
         if (active != 0) {
-            sessionId = store.startOrResume(LocalDate.now());
+            sessionId = store.startPhoneVisit(java.time.Instant.now(), store.isSelfAdministered(active) ? AssessmentStore.SELF_ADMINISTERED : AssessmentStore.ASSISTED);
             showExam();
             return;
         }
@@ -2071,30 +2226,12 @@ public final class MainActivity extends Activity {
                 if (!requireManagementPermission(DemoWorkspace.Permission.COMPLETE_ASSESSMENTS)) return;
                 boolean selfMode = modes.getCheckedRadioButtonId() == self.getId();
                 dialog.dismiss();
-                if (selfMode) showSelfLocationSetup();
-                else startNewAssessment(AssessmentStore.ASSISTED, null);
+                sessionId = store.startPhoneVisit(java.time.Instant.now(),
+                        selfMode ? AssessmentStore.SELF_ADMINISTERED : AssessmentStore.ASSISTED);
+                showExam();
             });
         });
         dialog.show();
-    }
-
-    private void showSelfLocationSetup() {
-        SelfAdministeredLocationDialog locationDialog = new SelfAdministeredLocationDialog(
-                this, SelfAdministeredScorer.profile(this), location -> {
-            SelfAdministeredScorer.saveProfile(this,
-                    location.get("region"), location.get("district"), location.get("city"),
-                    location.get("building"), location.get("floor"));
-            startNewAssessment(AssessmentStore.SELF_ADMINISTERED, location);
-        });
-        locationDialog.show();
-    }
-
-    private void startNewAssessment(String mode, java.util.Map<String, String> location) {
-        sessionId = store.startOrResume(LocalDate.now(), mode);
-        if (AssessmentStore.SELF_ADMINISTERED.equals(mode) && location != null) {
-            store.setSelfAssessmentLocation(sessionId, location);
-        }
-        showExam();
     }
 
     private void showProgress(int currentQuestion, int questionCount) {
@@ -2118,7 +2255,7 @@ public final class MainActivity extends Activity {
 
     private void renderAnswer(Assessment session, Assessment.Item item) {
         boolean selfMode = store.isSelfAdministered(session.id());
-        String key = AssessmentProtocol.prompts(session.day()).get(item.position()).key();
+        String key = session.key(item.position());
         if (selfMode
                 && AssessmentProtocol.EXAMINER.equals(item.inputType())) {
             renderSelfAdministeredTask(session, item);
@@ -2135,11 +2272,29 @@ public final class MainActivity extends Activity {
         Button secondary = findViewById(R.id.secondary_action);
         status.setVisibility(View.VISIBLE);
         hint.setVisibility(View.VISIBLE);
-        voiceControls.setVisibility(examinerTask || selfMode ? View.GONE : View.VISIBLE);
+        voiceControls.setVisibility(examinerTask ? View.GONE : View.VISIBLE);
+        Button speak = findViewById(R.id.voice_speak);
+        speak.setEnabled(true);
+        speak.setText(review ? "Record again" : "Speak answer");
+        speak.setOnClickListener(v -> speakAnswer(session, item));
+        findViewById(R.id.voice_hands_free).setVisibility(View.GONE);
+        voiceLanguage.setVisibility(View.GONE);
+        TextView speechStatus = findViewById(R.id.voice_status);
+        speechStatus.setText("Filipino · English · Taglish");
+        if (review && !examinerTask) {
+            if (!selfMode && (isPlaceKey(key) || "season".equals(key))) {
+                speechStatus.setText("Examiner review required for this reference");
+            } else {
+                Integer suggestion = SelfAdministeredScorer.score(session).get(item.position());
+                speechStatus.setText(suggestion == null ? "Examiner review needed"
+                        : "Suggested score: " + suggestion + " / " + item.maxPoints());
+            }
+        }
         voiceLanguage.setEnabled(false);
         status.setText(review ? R.string.captured : examinerTask ? R.string.observer_task : R.string.ready);
         hint.setText(review ? R.string.check_typed : examinerTask ? R.string.observer_hint : R.string.type_hint);
         hint.setTextSize(15);
+        hint.setGravity(Gravity.CENTER);
         hint.setBackground(null);
         hint.setPadding(0, 0, 0, 0);
         secondary.setVisibility(View.VISIBLE);
@@ -2149,16 +2304,25 @@ public final class MainActivity extends Activity {
         if (selfMode && !review && isPlaceKey(key)) {
             addPlaceAnswerSpinner(taskParent, transcript, session, item, key);
         }
-        if (selfMode && ("pencil".equals(key) || "watch".equals(key))) {
+        ExamStimuli.Target target = ExamStimuli.find(key, item.reference());
+        if (target != null && target.isObject()) {
+            android.widget.ImageView photo = new android.widget.ImageView(this);
+            photo.setTag("self_task");
+            photo.setImageResource(target.photo());
+            photo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            photo.setContentDescription(filipinoQuestions ? "Larawan ng bagay" : "Object to identify");
+            taskParent.addView(photo, taskParent.indexOfChild(status),
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(160)));
+        } else if (selfMode && ("pencil".equals(key) || "watch".equals(key))) {
             ObjectIllustrationView.ObjectType type = "pencil".equals(key)
                     ? ObjectIllustrationView.ObjectType.PENCIL
                     : ObjectIllustrationView.ObjectType.WATCH;
             ObjectIllustrationView illustration = new ObjectIllustrationView(this, type);
             illustration.setTag("self_task");
-            taskParent.addView(illustration, taskParent.indexOfChild(transcript),
+            taskParent.addView(illustration, taskParent.indexOfChild(status),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)));
         }
-        if (selfMode && key.startsWith("subtraction_") && !"subtraction_1".equals(key)) {
+        if (selfMode && !review && key.startsWith("subtraction_") && !"subtraction_1".equals(key)) {
             hint.setText("Previous answer recorded");
             hint.setTextSize(14);
             hint.setGravity(Gravity.CENTER);
@@ -2166,7 +2330,7 @@ public final class MainActivity extends Activity {
             hint.setBackground(ThemeColors.background(this, R.drawable.surface_lilac));
         }
         if (review) {
-            secondary.setText(R.string.edit_answer);
+            secondary.setText(examinerTask ? R.string.edit_observation : R.string.edit_answer);
             secondary.setOnClickListener(v -> editAnswer(item, item.answer()));
             boolean last = item.position() + 1 == session.items().size();
             primary.setText(last ? R.string.finish_test : R.string.next_question);
@@ -2176,15 +2340,20 @@ public final class MainActivity extends Activity {
                 showExam();
             });
         } else {
-            secondary.setText(R.string.no_response);
-            secondary.setOnClickListener(v -> {
-                if (!requireManagementPermission(DemoWorkspace.Permission.COMPLETE_ASSESSMENTS)) return;
-                store.confirmNoResponse(session.id(), item.position());
-                showExam();
-            });
+            bindNoResponse(secondary, session, item);
             primary.setText(examinerTask ? R.string.type_observation : R.string.type_answer);
             primary.setOnClickListener(v -> editAnswer(item, ""));
         }
+    }
+
+    private void bindNoResponse(Button button, Assessment session, Assessment.Item item) {
+        button.setVisibility(View.VISIBLE);
+        button.setText(R.string.no_response);
+        button.setOnClickListener(v -> {
+            if (!requireManagementPermission(DemoWorkspace.Permission.COMPLETE_ASSESSMENTS)) return;
+            store.confirmNoResponse(session.id(), item.position());
+            showExam();
+        });
     }
 
     private boolean isPlaceKey(String key) {
@@ -2227,13 +2396,9 @@ public final class MainActivity extends Activity {
         answer.setAdapter(adapter);
         answer.setContentDescription("Select your answer. No answer is preselected.");
         answer.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            private boolean initial = true;
             @Override public void onItemSelected(android.widget.AdapterView<?> parentView, View view,
                                                  int position, long id) {
-                if (initial) {
-                    initial = false;
-                    return;
-                }
+                if (position == 0 || !answer.isAttachedToWindow()) return;
                 String selected = options.get(position);
                 if ("Choose an answer".equals(selected)) return;
                 if (PhilippineLocations.OTHER.equals(selected)) {
@@ -2274,7 +2439,7 @@ public final class MainActivity extends Activity {
         ViewGroup parent = (ViewGroup) transcript.getParent();
         clearSelfTaskViews(parent);
 
-        String key = AssessmentProtocol.prompts(session.day()).get(item.position()).key();
+        String key = session.key(item.position());
         if ("command".equals(key)) {
             hint.setText("");
             ThreeStepCommandView command = new ThreeStepCommandView(this);
@@ -2284,7 +2449,6 @@ public final class MainActivity extends Activity {
             LinearLayout content = new LinearLayout(this);
             content.setTag("self_task");
             content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(dp(8), dp(4), dp(8), dp(4));
             TextView[] checklist = new TextView[3];
             String[] labels = {
                     "Step 1: Tap the Blue Circle",
@@ -2305,14 +2469,9 @@ public final class MainActivity extends Activity {
                 setChecklistStep(checklist[2], complete, labels[2]);
             });
             content.addView(command);
-            Button reset = new Button(this);
-            reset.setText("Reset Actions");
-            reset.setTextSize(16);
-            reset.setMinHeight(dp(48));
-            reset.setBackgroundColor(Color.TRANSPARENT);
-            reset.setTextColor(ThemeColors.get(this, R.attr.paletteAccent));
-            reset.setOnClickListener(v -> command.resetActions());
-            content.addView(reset);
+            secondary.setText(R.string.reset_actions);
+            secondary.setVisibility(View.VISIBLE);
+            secondary.setOnClickListener(v -> command.resetActions());
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             params.topMargin = Math.round(12 * getResources().getDisplayMetrics().density);
@@ -2329,7 +2488,7 @@ public final class MainActivity extends Activity {
             LinearLayout reading = new LinearLayout(this);
             reading.setTag("self_task");
             reading.setOrientation(LinearLayout.VERTICAL);
-            reading.setPadding(dp(8), dp(12), dp(8), dp(8));
+            reading.setPadding(0, dp(12), 0, dp(8));
             TextView words = new TextView(this);
             words.setText("CLOSE YOUR EYES");
             words.setTextSize(28);
@@ -2337,25 +2496,25 @@ public final class MainActivity extends Activity {
             words.setGravity(Gravity.CENTER);
             words.setTextColor(ThemeColors.get(this, R.attr.paletteText));
             reading.addView(words);
-            Button confirm = createSelfPrimaryButton(R.string.reading_confirmation);
-            confirm.setOnClickListener(v -> {
+            bindNoResponse(secondary, session, item);
+            primary.setText(R.string.reading_confirmation);
+            primary.setOnClickListener(v -> {
                 store.saveDraft(session.id(), item.position(),
                         "Confirmed: I have followed the instruction above",
                         "self-reading");
                 store.confirm(session.id(), item.position());
                 showExam();
             });
-            reading.addView(confirm);
             parent.addView(reading, parent.indexOfChild(transcript),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT));
-            actions.setVisibility(View.GONE);
         } else if ("writing".equals(key)) {
             hint.setText("");
             EditText sentence = new EditText(this);
             sentence.setTag("self_task");
             ThemeColors.styleInput(sentence);
-            sentence.setHint(R.string.writing_prompt);
+            bindNoResponse(secondary, session, item);
+            sentence.setHint(R.string.sentence_hint);
             sentence.setTextSize(18);
             sentence.setMinLines(3);
             sentence.setGravity(Gravity.TOP | Gravity.START);
@@ -2365,10 +2524,12 @@ public final class MainActivity extends Activity {
             primary.setText(R.string.next_step);
             primary.setOnClickListener(v -> {
                 String text = sentence.getText().toString().trim();
-                if (!SentenceValidator.isValid(text)) {
-                    sentence.setError("Use at least 3 words with a subject and a verb.");
+                if (text.isEmpty()) {
+                    sentence.setError(getString(R.string.enter_answer));
                     return;
                 }
+                ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+                        .hideSoftInputFromWindow(sentence.getWindowToken(), 0);
                 store.saveDraft(session.id(), item.position(), text, "self-writing");
                 store.confirm(session.id(), item.position());
                 showExam();
@@ -2382,14 +2543,9 @@ public final class MainActivity extends Activity {
             canvasView.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(350)));
             drawing.addView(canvasView);
-            Button clear = new Button(this);
-            clear.setText(R.string.drawing_clear);
-            clear.setMinHeight(dp(48));
-            clear.setTextSize(16);
-            clear.setBackground(ThemeColors.background(this, R.drawable.button_outline));
-            clear.setTextColor(ThemeColors.get(this, R.attr.paletteText));
-            clear.setOnClickListener(v -> canvasView.clear());
-            drawing.addView(clear);
+            secondary.setText(R.string.drawing_clear);
+            secondary.setVisibility(View.VISIBLE);
+            secondary.setOnClickListener(v -> canvasView.clear());
             parent.addView(drawing, parent.indexOfChild(transcript),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -2411,22 +2567,13 @@ public final class MainActivity extends Activity {
                 : ThemeColors.get(this, R.attr.paletteText));
     }
 
-    private Button createSelfPrimaryButton(int text) {
-        Button button = new Button(this);
-        button.setText(text);
-        button.setTextSize(17);
-        button.setMinHeight(dp(56));
-        button.setBackground(ThemeColors.background(this, R.drawable.button_primary));
-        button.setTextColor(ThemeColors.get(this, R.attr.paletteOnAccent));
-        return button;
-    }
-
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void editAnswer(Assessment.Item item, String initial) {
         if (!requireManagementPermission(DemoWorkspace.Permission.COMPLETE_ASSESSMENTS)) return;
+        questionVoice.stop();
         FrameLayout fields = new FrameLayout(this);
         int margin = Math.round(24 * getResources().getDisplayMetrics().density);
         fields.setPadding(margin, margin / 2, margin, 0);
@@ -2530,6 +2677,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (questionVoice != null) questionVoice.close();
         if (colorPicker != null) colorPicker.dialog.dismiss();
         if (detail != null) detail.dialog.dismiss();
         if (editor != null) editor.dismiss();

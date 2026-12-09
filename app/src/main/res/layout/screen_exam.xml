@@ -1,39 +1,48 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="24dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <ImageButton style="@style/Control.Navigation" android:id="@+id/home"
-                android:src="@drawable/ic_arrow_left"
-                android:contentDescription="@string/back_home"/>
-            <TextView style="@style/Label.Subhead" android:layout_marginStart="12dp" android:text="@string/assessment"/>
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="25dp" android:gravity="center_vertical">
-            <TextView style="@style/Label.Kicker" android:id="@+id/question_section"
-                android:layout_width="0dp" android:layout_weight="1" android:text="@string/orientation"/>
-            <TextView style="@style/Label.Muted" android:id="@+id/question_number"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/progress" android:orientation="horizontal"
-            android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="8dp"
-            android:importantForAccessibility="noHideDescendants"/>
-        <TextView style="@style/Label.Heading" android:id="@+id/prompt" android:layout_width="match_parent"
-            android:layout_marginTop="26dp" android:gravity="center" android:textSize="34sp"/>
-        <Space android:id="@+id/exam_top_space" android:layout_width="1dp" android:layout_height="18dp" android:layout_weight="1"/>
-        <app.neurolingua.mobile.ExamSpiralView android:id="@+id/exam_spiral"
-            android:layout_width="match_parent" android:layout_height="248dp"
-            android:importantForAccessibility="no"/>
-        <TextView style="@style/Label.Subhead" android:id="@+id/turn_status" android:layout_width="match_parent"
-            android:accessibilityLiveRegion="polite" android:gravity="center" android:layout_marginTop="17dp"/>
-        <TextView style="@style/Label.Muted" android:id="@+id/turn_hint" android:layout_width="match_parent"
-            android:gravity="center" android:layout_marginTop="5dp"/>
-        <include android:id="@+id/voice_controls" layout="@layout/voice_controls"/>
-        <Space android:id="@+id/exam_bottom_space" android:layout_width="1dp" android:layout_height="18dp" android:layout_weight="1"/>
-        <TextView style="@style/Label" android:id="@+id/transcript" android:layout_width="match_parent"
-            android:tag="variant" android:background="@drawable/surface_lilac" android:textSize="21sp" android:padding="15dp"
-            android:textIsSelectable="true" android:visibility="gone" android:layout_marginBottom="12dp"/>
-        <LinearLayout android:id="@+id/exam_actions" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <Button style="@style/Control" android:id="@+id/secondary_action" android:layout_marginEnd="8dp"/>
-            <Button style="@style/Control.Primary" android:id="@+id/primary_action"
-                android:layout_width="0dp" android:layout_weight="1"/>
-        </LinearLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="12dp" android:paddingBottom="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <ImageButton style="@style/Control.Navigation" android:id="@+id/home"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="@string/back_home"/>
+        <TextView style="@style/Label.Subhead" android:layout_marginStart="12dp" android:layout_width="0dp" android:layout_weight="1" android:text="@string/assessment"/>
+        <ImageButton android:id="@+id/voice_read" style="@style/Control.Navigation"
+            android:src="@drawable/ic_exam_voice" android:contentDescription="Replay question"/>
+        <Button android:id="@+id/question_language" style="@style/Control"
+            android:layout_marginStart="4dp" android:visibility="gone"/>
     </LinearLayout>
-</ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical">
+        <TextView style="@style/Label.Kicker" android:id="@+id/question_section"
+            android:layout_width="0dp" android:layout_weight="1" android:text="@string/orientation"/>
+        <TextView style="@style/Label.Muted" android:id="@+id/question_number"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/progress" android:orientation="horizontal"
+        android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="8dp"
+        android:importantForAccessibility="noHideDescendants"/>
+    <ScrollView android:id="@+id/exam_scroll" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:focusableInTouchMode="true">
+            <TextView style="@style/Label.Heading" android:id="@+id/prompt" android:layout_width="match_parent"
+                android:layout_marginTop="18dp" android:gravity="center" android:textSize="34sp"/>
+            <Space android:id="@+id/exam_top_space" android:layout_width="1dp" android:layout_height="18dp" android:layout_weight="1"/>
+            <app.neurolingua.mobile.ExamSpiralView android:id="@+id/exam_spiral"
+                android:layout_width="match_parent" android:layout_height="184dp"
+                android:importantForAccessibility="no"/>
+            <TextView style="@style/Label.Subhead" android:id="@+id/turn_status" android:layout_width="match_parent"
+                android:accessibilityLiveRegion="polite" android:gravity="center" android:layout_marginTop="17dp"/>
+            <TextView style="@style/Label.Muted" android:id="@+id/turn_hint" android:layout_width="match_parent"
+                android:gravity="center" android:layout_marginTop="5dp"/>
+            <TextView style="@style/Label" android:id="@+id/transcript" android:layout_width="match_parent"
+                android:tag="variant" android:background="@drawable/surface_lilac" android:textSize="21sp" android:padding="15dp"
+                android:textIsSelectable="true" android:visibility="gone" android:layout_marginTop="12dp"/>
+            <include android:id="@+id/voice_controls" layout="@layout/voice_controls"/>
+            <Space android:id="@+id/exam_bottom_space" android:layout_width="1dp" android:layout_height="18dp" android:layout_weight="1"/>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:id="@+id/exam_actions" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:baselineAligned="false" android:gravity="center_vertical">
+        <Button style="@style/Control" android:id="@+id/secondary_action" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="8dp"/>
+        <Button style="@style/Control.Primary" android:id="@+id/primary_action"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+    </LinearLayout>
+</LinearLayout>
