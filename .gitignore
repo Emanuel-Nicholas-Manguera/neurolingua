@@ -20,3 +20,5 @@ captures/
 *.onnx
 *.zip
 *.tar.gz
+
+!app/src/main/assets/ebranchformer/*.onnx
