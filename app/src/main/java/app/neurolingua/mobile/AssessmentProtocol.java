@@ -14,6 +14,37 @@ final class AssessmentProtocol {
     record Prompt(String key, String section, String prompt, String reference,
                   int maxPoints, String inputType) { }
 
+    record OrientationQuestion(String key, String english, String filipino) { }
+    static final List<OrientationQuestion> ORIENTATION = List.of(
+            new OrientationQuestion("date", "What day of the month is it?", "Ika-ilan ngayon ng buwan?"),
+            new OrientationQuestion("month", "Which month are we in?", "Anong buwan na ngayon?"),
+            new OrientationQuestion("year", "What year are we in?", "Anong taon na ngayon?"),
+            new OrientationQuestion("weekday", "Which day of the week is today?", "Anong araw ng linggo ngayon?"),
+            new OrientationQuestion("daypart", "What part of the day is it now?", "Anong bahagi ng araw ngayon?"),
+            new OrientationQuestion("country", "What country are we in?", "Saang bansa tayo ngayon?"),
+            new OrientationQuestion("phregion", "What region are we in?", "Saang rehiyon tayo ngayon?"),
+            new OrientationQuestion("phcity", "What city are we in?", "Saang lungsod tayo ngayon?"),
+            new OrientationQuestion("district", "What congressional district are we in?", "Saang distrito ng kongreso tayo ngayon?"),
+            new OrientationQuestion("venue", "Where are we right now? What is the name or kind of place?", "Nasaan tayo ngayon? Ano ang pangalan o uri ng lugar na ito?"));
+
+    static List<Prompt> phoneOrientation(java.time.ZonedDateTime start) {
+        var local = start.withZoneSameInstant(PhilippineOrientation.ZONE);
+        List<Prompt> rows = new ArrayList<>();
+        for (OrientationQuestion question : ORIENTATION) {
+            String reference = switch (question.key()) {
+                case "date" -> Integer.toString(local.getDayOfMonth());
+                case "month" -> local.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+                case "year" -> Integer.toString(local.getYear());
+                case "weekday" -> local.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+                case "daypart" -> PhilippineOrientation.daypart(local.getHour());
+                default -> "";
+            };
+            rows.add(new Prompt(question.key(), rows.size() < 5 ? "Time orientation" : "Place orientation",
+                    question.english(), reference, 1, SPOKEN));
+        }
+        return rows;
+    }
+
     static List<Prompt> prompts(LocalDate day) {
         List<Prompt> prompts = new ArrayList<>();
         add(prompts, "year", "Time orientation", "What is the current year?",

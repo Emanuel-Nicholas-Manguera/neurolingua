@@ -5,7 +5,18 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
-record Assessment(long id, LocalDate day, String status, List<Item> items) {
+record Assessment(long id, LocalDate day, String status, List<Item> items, boolean phoneOrientation) {
+    Assessment(long id, LocalDate day, String status, List<Item> items) {
+        this(id, day, status, items, false);
+    }
+
+    String key(int position) {
+        if (phoneOrientation && position < AssessmentProtocol.ORIENTATION.size()) {
+            return AssessmentProtocol.ORIENTATION.get(position).key();
+        }
+        return AssessmentProtocol.prompts(day).get(position).key();
+    }
+
     record Item(int position, String section, String inputType, String prompt, String reference,
                 String answer, String source, boolean confirmed, int maxPoints, Integer mark) { }
 
